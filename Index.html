@@ -54,7 +54,7 @@ th{color:var(--muted);font-weight:600;font-size:.85rem}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 #dots{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
-#home{position:relative;z-index:1;min-height:calc(100vh - 170px);display:flex;align-items:center;justify-content:center}
+#home{position:relative;z-index:1;min-height:calc(100svh - 240px);display:flex;align-items:center;justify-content:center}
 #home #go{font:inherit;font-size:clamp(1.3rem,5vw,2rem);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#000;background:transparent;border:3px solid #000;border-radius:999px;padding:.8em 2.4em;cursor:pointer;transition:transform .1s}
 #home #go:hover{transform:scale(1.04)}
 #home #go:active{transform:scale(.96)}
@@ -196,12 +196,18 @@ $("lgrid").addEventListener("click",e=>{
 
 const cv=$("dots"),cx=cv.getContext("2d");let P=[],raf=0,W=0,H=0;
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0);
+function fit(){const d=devicePixelRatio||1;W=innerWidth;H=Math.max(innerHeight,screen.height||0);cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0)}
+function size(){fit();
  P=Array.from({length:Math.round(W*H/5500)},()=>({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*2,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2}))}
-function draw(){cx.clearRect(0,0,W,H);cx.fillStyle="#000";for(const p of P){if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;if(p.y<-5)p.y=H+5;if(p.y>H+5)p.y=-5}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle="#000";
+ const g=$("go").getBoundingClientRect(),gr=g.height/2,gy=g.top+gr,ax=g.left+gr,bx=g.right-gr;
+ for(const p of P){if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;if(p.y<-5)p.y=H+5;if(p.y>H+5)p.y=-5}
+  if(g.width){const qx=Math.min(Math.max(p.x,ax),bx),dx=p.x-qx,dy=p.y-gy,R=gr+p.r+8,dd=Math.hypot(dx,dy);
+   if(dd<R){const nx=dd?dx/dd:0,ny=dd?dy/dd:-1;p.x=qx+nx*R;p.y=gy+ny*R;const v=p.vx*nx+p.vy*ny;if(v<0){p.vx-=2*v*nx;p.vy-=2*v*ny}}}
+  cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}
 function loop(){draw();raf=requestAnimationFrame(loop)}
 function dots(on){cancelAnimationFrame(raf);if(!on)return;size();if(still)draw();else loop()}
-addEventListener("resize",()=>{if(!$("home").classList.contains("hidden"))dots(true)});
+let lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth===lastW)return;lastW=innerWidth;if(!$("home").classList.contains("hidden"))dots(true)});
 function show(tab){
  for(const k of ["home","signup","store","leagues","admin"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
  if(tab==="leagues")renderLeagues();
