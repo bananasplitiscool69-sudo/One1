@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ONE1</title>
-<meta name="claude:search" content="ONE1 opens on a plain white home page with slowly drifting black dots and a centered visit one1 button that opens a make account page. The store and leagues tabs unlock after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a black crown icon. A second tab lists leagues; click one to see its standings and prize pool. Clean black and white look with bold outlines.">
+<meta name="claude:search" content="ONE1 opens on a plain white home page with slowly drifting black dots and a centered visit one1 button that opens a Discord sign-in page. The store and leagues tabs unlock after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a black crown icon. A second tab lists leagues; click one to see its standings and prize pool. Clean black and white look with bold outlines.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
@@ -107,14 +107,10 @@ body.out nav,body.out .bal,body.out #out{display:none}
   </section>
   <section id="signup" class="hidden">
     <div class="card">
-      <h1 id="sh">Make account</h1>
-      <form id="sf">
-        <input id="u" placeholder="Username" autocomplete="username" maxlength="20" required>
-        <input id="p" type="password" placeholder="Password" autocomplete="new-password" minlength="4" required>
-        <p id="err" role="alert"></p>
-        <button class="buy" id="sb" type="submit">Make account</button>
-      </form>
-      <button class="swap" id="sw" type="button">Already have an account? Log in</button>
+      <h1>Sign in</h1>
+      <p class="sub" style="margin:0">Use your Discord account to sign in.</p>
+      <p id="err" role="alert"></p>
+      <button class="buy" id="dc" type="button">Continue with Discord</button>
     </div>
   </section>
   <section id="store" class="hidden">
@@ -214,27 +210,38 @@ function show(tab){
  dots(tab==="home");
 }
 let user=null;
-try{user=localStorage.getItem("cm-session")}catch(e){}
+try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
 const accts=()=>{try{return JSON.parse(localStorage.getItem("cm-accts")||"{}")}catch(e){return{}}};
-async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return s}}
-let mode="make";
-function setMode(m){mode=m;const mk=m==="make";$("sh").textContent=mk?"Make account":"Log in";$("sb").textContent=mk?"Make account":"Log in";$("sw").textContent=mk?"Already have an account? Log in":"Need an account? Make one";$("err").textContent="";$("p").autocomplete=mk?"new-password":"current-password"}
-$("sw").onclick=()=>setMode(mode==="make"?"login":"make");
-$("sf").onsubmit=async e=>{
- e.preventDefault();
- const u=$("u").value.trim(),k=u.toLowerCase(),h=await hash($("p").value),A=accts();
- if(mode==="make"){
-  if(A[k]){$("err").textContent="That username is taken here. Log in instead.";return}
-  A[k]={u,h};try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}
-  user=u;
- }else{
-  if(!A[k]||A[k].h!==h){$("err").textContent="Wrong username or password.";return}
-  user=A[k].u;
- }
- try{localStorage.setItem("cm-session",user)}catch(x){}
- $("p").value="";location.hash="store";route();toast("Welcome, "+user);
+const CLIENT_ID="PUT_YOUR_DISCORD_CLIENT_ID_HERE";
+const REDIR=location.origin+location.pathname;
+$("dc").onclick=()=>{
+ if(!/^\d{15,25}$/.test(CLIENT_ID)){$("err").textContent="Discord sign-in isn't set up yet. The site owner needs to add a Discord Client ID.";return}
+ const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+ try{sessionStorage.setItem("cm-nonce",st)}catch(e){}
+ location.href="https://discord.com/api/oauth2/authorize?client_id="+CLIENT_ID+"&redirect_uri="+encodeURIComponent(REDIR)+"&response_type=token&scope=identify&state="+st;
 };
-$("out").onclick=()=>{user=null;try{localStorage.removeItem("cm-session")}catch(e){}setMode("make");location.hash="home";route()};
+async function finishLogin(){
+ const q=new URLSearchParams(location.hash.slice(1));
+ if(!q.get("access_token"))return false;
+ let ok=false;
+ try{
+  const st=sessionStorage.getItem("cm-nonce");
+  if(!st||q.get("state")!==st)throw new Error("state");
+  const r=await fetch("https://discord.com/api/users/@me",{headers:{Authorization:"Bearer "+q.get("access_token")}});
+  if(!r.ok)throw new Error("api");
+  const d=await r.json();
+  user=d.username;
+  const A=accts();A[user.toLowerCase()]={u:user,id:d.id};
+  try{localStorage.setItem("cm-accts",JSON.stringify(A));localStorage.setItem("cm-dsession",user)}catch(e){}
+  ok=true;
+ }catch(e){}
+ try{sessionStorage.removeItem("cm-nonce")}catch(e){}
+ history.replaceState(null,"",location.pathname+location.search);
+ location.hash=ok?"store":"signup";
+ if(ok)toast("Welcome, "+user);else $("err").textContent="Discord sign-in failed. Try again.";
+ return ok;
+}
+$("out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="home";route()};
 $("t-home").onclick=()=>{location.hash="home"};
 $("go").onclick=()=>{location.hash="signup";route()};
 $("t-store").onclick=()=>{location.hash="store"};
@@ -292,7 +299,7 @@ const route=()=>{
  show(h);
 };
 addEventListener("hashchange",route);
-renderBal();renderStore();route();
+renderBal();renderStore();finishLogin().then(route);
 </script>
 </body>
 </html>
