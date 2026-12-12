@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ONE1</title>
+<meta name="claude:search" content="ONE1 opens on a plain white home page with slowly drifting black dots and a centered visit one1 button that opens a make account page. The store and leagues tabs unlock after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a black crown icon. A second tab lists leagues; click one to see its standings and prize pool. Clean black and white look with bold outlines.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--panel:#ffffff;--line:#e3e3e3;--text:#000000;--muted:#5c5c5c;--accent:#000000;--accent-text:#ffffff;--soft:#f0f0f0;--ok:#127a4f;--chip:#000000;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:2px solid #000}
+.bar{max-width:980px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.25rem;text-transform:uppercase;letter-spacing:.08em;margin-right:auto}
+.brand svg{width:26px;height:26px;color:var(--accent)}
+nav{display:flex;gap:4px;order:3;width:100%}
+nav button{flex:1;font:inherit;font-weight:600;padding:9px 14px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+nav button[aria-selected="true"]{background:#000;color:#fff}
+@media(min-width:640px){nav{order:0;width:auto}nav button{flex:none}}
+.bal{display:flex;align-items:center;gap:8px;color:#000;font-weight:800}
+.bal svg{width:22px;height:22px;color:#000}
+.bal span{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.bal button{font:inherit;font-size:.8rem;font-weight:600;border:0;border-radius:999px;padding:4px 10px;background:#000;color:#fff;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.9rem;margin:0 0 4px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--panel);border:2px solid #000;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card .ico{font-size:2rem;line-height:1}
+.card h3{margin:4px 0 0;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.price{display:flex;align-items:center;gap:6px;font-weight:800;margin-top:8px}
+.price svg{width:18px;height:18px;color:var(--text)}
+.buy{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-top:8px}
+.buy:disabled{background:var(--soft);color:var(--muted);cursor:not-allowed}
+.buy.owned{background:transparent;color:var(--ok);border:1px solid var(--ok)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lg{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.lg[aria-pressed="true"]{background:var(--soft);transform:translate(2px,2px)}
+.lg .tier{width:34px;height:6px;border-radius:3px}
+.detail{margin-top:20px;background:var(--panel);border:2px solid #000;border-radius:16px;padding:18px}
+.detail h2{margin:0 0 2px;font-size:1.4rem}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--chip);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+#dots{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
+#home{position:relative;z-index:1;min-height:calc(100vh - 170px);display:flex;align-items:center;justify-content:center}
+#home #go{font:inherit;font-size:clamp(1.3rem,5vw,2rem);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#000;background:transparent;border:3px solid #000;border-radius:999px;padding:.8em 2.4em;cursor:pointer;transition:transform .1s}
+#home #go:hover{transform:scale(1.04)}
+#home #go:active{transform:scale(.96)}
+#home.hidden{display:none}
+.hidden{display:none}
+body{user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
+#home a{-webkit-user-drag:none}
+body.out nav,body.out .bal,body.out #out{display:none}
+#out{font:inherit;font-weight:600;border:2px solid #000;background:#fff;color:#000;border-radius:10px;padding:7px 12px;cursor:pointer}
+#signup{max-width:380px;margin:40px auto 0}
+#sf{display:flex;flex-direction:column;gap:10px}
+#signup input{font:inherit;padding:10px 12px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:100%}
+#signup .swap{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px}
+#err{color:#b00020;min-height:1.2em;margin:0;font-size:.9rem}
+#admin .card{margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:110px}
+.row .grow{flex:1;min-width:120px}
+.mini{font:inherit;font-weight:600;border:2px solid #000;background:#fff;color:#000;border-radius:999px;padding:6px 14px;cursor:pointer}
+.mini:hover{background:#000;color:#fff}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v2.5H3zM2.5 7.5l4.6 4L12 4l4.9 7.5 4.6-4-2 9.5H4.5z"/></symbol></svg>
+
+<header>
+  <div class="bar">
+    <div class="brand"><svg aria-hidden="true"><use href="#crown"/></svg>ONE1</div>
+    <div class="bal" aria-label="Your crowns"><svg aria-hidden="true"><use href="#crown"/></svg><span id="bal">0</span><button id="add" title="Add 500 crowns (demo)">+500</button></div>
+    <nav role="tablist">
+      <button role="tab" id="t-home" aria-selected="true">Home</button>
+      <button role="tab" id="t-store" aria-selected="false">Store</button>
+      <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
+      <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
+    </nav>
+    <button id="out">Log out</button>
+  </div>
+</header>
+
+<main>
+  <section id="home">
+    <canvas id="dots" aria-hidden="true"></canvas>
+    <button id="go" type="button">visit one1</button>
+  </section>
+  <section id="signup" class="hidden">
+    <div class="card">
+      <h1 id="sh">Make account</h1>
+      <form id="sf">
+        <input id="u" placeholder="Username" autocomplete="username" maxlength="20" required>
+        <input id="p" type="password" placeholder="Password" autocomplete="new-password" minlength="4" required>
+        <p id="err" role="alert"></p>
+        <button class="buy" id="sb" type="submit">Make account</button>
+      </form>
+      <button class="swap" id="sw" type="button">Already have an account? Log in</button>
+    </div>
+  </section>
+  <section id="store" class="hidden">
+    <h1>Store</h1>
+    <p class="sub">Spend your crowns on items. Owned items stay in your collection.</p>
+    <div class="grid" id="items"></div>
+  </section>
+  <section id="leagues" class="hidden">
+    <h1>Leagues</h1>
+    <p class="sub">Pick a league to see its standings and prize pool.</p>
+    <div class="grid" id="lgrid"></div>
+    <div class="detail hidden" id="detail"></div>
+  </section>
+<section id="admin" class="hidden">
+    <h1>Admin</h1>
+    <p class="sub">Changes here apply on this device only.</p>
+    <div class="card"><h3>Crowns</h3><div class="row"><input id="a-amt" type="number" min="0" value="500"><button class="mini" id="a-add">Add</button><button class="mini" id="a-set">Set balance</button></div></div>
+    <div class="card"><h3>Store prices</h3><div id="a-prices"></div></div>
+    <div class="card"><h3>Accounts on this device</h3><div id="a-accts"></div></div>
+    <div class="card"><h3>Reset</h3><p>Sets the balance back to 1,000 and clears owned items.</p><div class="row"><button class="mini" id="a-reset">Reset store data</button></div></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ITEMS=[
+ {id:"banner",ico:"🏳️",name:"Profile banner",desc:"A custom banner across the top of your profile.",price:150},
+ {id:"name",ico:"✨",name:"Golden name",desc:"Your name shows in gold everywhere.",price:300},
+ {id:"kit",ico:"👕",name:"Team kit pack",desc:"Three alternate kits for your team.",price:450},
+ {id:"boost",ico:"⚡",name:"Season booster",desc:"Earn extra points for one full season.",price:600},
+ {id:"stadium",ico:"🏟️",name:"Stadium theme",desc:"Change how your home stadium looks.",price:800},
+ {id:"trophy",ico:"🏆",name:"Trophy cabinet",desc:"Show off every trophy you win.",price:1200}
+];
+const LEAGUES=[
+ {id:"bronze",name:"Bronze League",color:"#b9783f",prize:500,desc:"Where every team starts.",teams:[["Harbor FC",9,2],["Northgate",8,3],["Red Lions",6,5],["Old Mill",4,7],["Fenwick",1,10]]},
+ {id:"silver",name:"Silver League",color:"#a9b2c3",prize:1500,desc:"Mid-table fights and tight finishes.",teams:[["Storm United",10,2],["Ironbridge",9,3],["Vale Rovers",7,5],["Kingsway",5,7],["Dunmore",2,10]]},
+ {id:"gold",name:"Gold League",color:"#e3b43a",prize:4000,desc:"The best teams in the region.",teams:[["Royal Athletic",11,1],["Crestfield",10,2],["Solar City",7,5],["Blackwater",6,6],["Eastbourne",3,9]]},
+ {id:"crown",name:"Crown League",color:"#8f63ff",prize:10000,desc:"Top tier. Winners take the biggest prize.",teams:[["Monarch FC",12,0],["Sovereign",10,2],["Regent Town",8,4],["Highcourt",6,6],["Scepter SC",4,8]]}
+];
+let S={crowns:1000,owned:[]};
+try{const r=localStorage.getItem("cm-state");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("cm-state",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const crown=cls=>`<svg class="${cls||""}" aria-hidden="true"><use href="#crown"/></svg>`;
+const fmt=n=>n.toLocaleString("en-US");
+let toastT;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)}
+
+function renderBal(){$("bal").textContent=fmt(S.crowns)}
+function renderStore(){
+ $("items").innerHTML=ITEMS.map(i=>{
+  const own=S.owned.includes(i.id),poor=S.crowns<i.price;
+  return `<div class="card"><div class="ico">${i.ico}</div><h3>${i.name}</h3><p>${i.desc}</p>
+  <div class="price">${crown()}${fmt(i.price)}</div>
+  <button class="buy ${own?"owned":""}" data-id="${i.id}" ${own||poor?"disabled":""}>${own?"Owned":poor?"Not enough crowns":"Buy"}</button></div>`}).join("");
+}
+$("items").addEventListener("click",e=>{
+ const b=e.target.closest(".buy");if(!b)return;
+ const it=ITEMS.find(i=>i.id===b.dataset.id);
+ if(!it||S.owned.includes(it.id)||S.crowns<it.price)return;
+ S.crowns-=it.price;S.owned.push(it.id);save();renderBal();renderStore();toast("Bought "+it.name);
+});
+$("add").onclick=()=>{S.crowns+=500;save();renderBal();renderStore();toast("Added 500 crowns")};
+
+let sel=null;
+function renderLeagues(){
+ $("lgrid").innerHTML=LEAGUES.map(l=>`<button class="card lg" data-id="${l.id}" aria-pressed="${sel===l.id}">
+  <div class="tier" style="background:${l.color}"></div><h3>${l.name}</h3><p>${l.desc}</p>
+  <div class="price">${crown()}${fmt(l.prize)} prize pool</div></button>`).join("");
+ const d=$("detail");
+ const l=LEAGUES.find(x=>x.id===sel);
+ if(!l){d.classList.add("hidden");return}
+ const rows=l.teams.map(t=>({n:t[0],w:t[1],l:t[2],p:t[1]*3})).sort((a,b)=>b.p-a.p);
+ d.classList.remove("hidden");
+ d.innerHTML=`<h2>${l.name}</h2><div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>
+ <div class="wrap"><table><thead><tr><th>#</th><th>Team</th><th>Won</th><th>Lost</th><th>Points</th></tr></thead><tbody>
+ ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.n}</td><td>${r.w}</td><td>${r.l}</td><td>${r.p}</td></tr>`).join("")}</tbody></table></div>`;
+}
+$("lgrid").addEventListener("click",e=>{
+ const b=e.target.closest(".lg");if(!b)return;
+ sel=sel===b.dataset.id?null:b.dataset.id;renderLeagues();
+ if(sel)$("detail").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+const cv=$("dots"),cx=cv.getContext("2d");let P=[],raf=0,W=0,H=0;
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0);
+ P=Array.from({length:Math.round(W*H/5500)},()=>({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*2,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2}))}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle="#000";for(const p of P){if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;if(p.y<-5)p.y=H+5;if(p.y>H+5)p.y=-5}cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}
+function loop(){draw();raf=requestAnimationFrame(loop)}
+function dots(on){cancelAnimationFrame(raf);if(!on)return;size();if(still)draw();else loop()}
+addEventListener("resize",()=>{if(!$("home").classList.contains("hidden"))dots(true)});
+function show(tab){
+ for(const k of ["home","signup","store","leagues","admin"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
+ if(tab==="leagues")renderLeagues();
+ if(tab==="admin")renderAdmin();
+ dots(tab==="home");
+}
+let user=null;
+try{user=localStorage.getItem("cm-session")}catch(e){}
+const accts=()=>{try{return JSON.parse(localStorage.getItem("cm-accts")||"{}")}catch(e){return{}}};
+async function hash(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return s}}
+let mode="make";
+function setMode(m){mode=m;const mk=m==="make";$("sh").textContent=mk?"Make account":"Log in";$("sb").textContent=mk?"Make account":"Log in";$("sw").textContent=mk?"Already have an account? Log in":"Need an account? Make one";$("err").textContent="";$("p").autocomplete=mk?"new-password":"current-password"}
+$("sw").onclick=()=>setMode(mode==="make"?"login":"make");
+$("sf").onsubmit=async e=>{
+ e.preventDefault();
+ const u=$("u").value.trim(),k=u.toLowerCase(),h=await hash($("p").value),A=accts();
+ if(mode==="make"){
+  if(A[k]){$("err").textContent="That username is taken here. Log in instead.";return}
+  A[k]={u,h};try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}
+  user=u;
+ }else{
+  if(!A[k]||A[k].h!==h){$("err").textContent="Wrong username or password.";return}
+  user=A[k].u;
+ }
+ try{localStorage.setItem("cm-session",user)}catch(x){}
+ $("p").value="";location.hash="store";route();toast("Welcome, "+user);
+};
+$("out").onclick=()=>{user=null;try{localStorage.removeItem("cm-session")}catch(e){}setMode("make");location.hash="home";route()};
+$("t-home").onclick=()=>{location.hash="home"};
+$("go").onclick=()=>{location.hash="signup";route()};
+$("t-store").onclick=()=>{location.hash="store"};
+$("t-leagues").onclick=()=>{location.hash="leagues"};
+const isAdmin=()=>!!user&&user.toLowerCase()==="mizshy";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+try{const pr=JSON.parse(localStorage.getItem("cm-prices")||"{}");ITEMS.forEach(i=>{if(pr[i.id]>=0)i.price=pr[i.id]})}catch(e){}
+function renderAdmin(){
+ $("a-prices").innerHTML=ITEMS.map(i=>`<div class="row" style="margin:6px 0"><span class="grow">${i.ico} ${i.name}</span><input type="number" min="0" value="${i.price}"><button class="mini" data-save="${i.id}">Save</button></div>`).join("");
+ const A=accts(),ks=Object.keys(A);
+ $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
+}
+$("a-add").onclick=()=>{if(!isAdmin())return;const n=parseInt($("a-amt").value,10);if(!(n>0))return;S.crowns+=n;save();renderBal();renderStore();toast("Added "+fmt(n)+" crowns")};
+$("a-set").onclick=()=>{if(!isAdmin())return;const n=parseInt($("a-amt").value,10);if(!(n>=0))return;S.crowns=n;save();renderBal();renderStore();toast("Balance set to "+fmt(n))};
+$("a-prices").addEventListener("click",e=>{const id=e.target.dataset.save;if(!id||!isAdmin())return;const n=parseInt(e.target.parentElement.querySelector("input").value,10);const it=ITEMS.find(i=>i.id===id);if(!it||!(n>=0))return;it.price=n;try{const pr=JSON.parse(localStorage.getItem("cm-prices")||"{}");pr[id]=n;localStorage.setItem("cm-prices",JSON.stringify(pr))}catch(x){}renderStore();toast("Price saved")});
+$("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}renderAdmin();toast("Account deleted")});
+let rc=false;
+$("a-reset").onclick=()=>{if(!isAdmin())return;const b=$("a-reset");if(!rc){rc=true;b.textContent="Click again to confirm";setTimeout(()=>{rc=false;b.textContent="Reset store data"},3000);return}rc=false;b.textContent="Reset store data";S.crowns=1000;S.owned=[];save();renderBal();renderStore();toast("Store data reset")};
+$("t-admin").onclick=()=>{location.hash="admin"};
+const route=()=>{
+ let h=location.hash.replace("#","");
+ if(!["home","store","leagues","signup","admin"].includes(h))h="home";
+ if(!user&&(h==="store"||h==="leagues"||h==="admin"))h="signup";
+ if(user&&h==="signup")h="store";
+ if(h==="admin"&&!isAdmin())h="store";
+ document.body.classList.toggle("out",!user);
+ $("t-admin").classList.toggle("hidden",!isAdmin());
+ show(h);
+};
+addEventListener("hashchange",route);
+renderBal();renderStore();route();
+</script>
+</body>
+</html>
