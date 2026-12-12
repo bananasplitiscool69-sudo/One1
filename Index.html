@@ -76,6 +76,11 @@ body.out nav,body.out .bal,body.out #out{display:none}
 .row .grow{flex:1;min-width:120px}
 .mini{font:inherit;font-weight:600;border:2px solid #000;background:#fff;color:#000;border-radius:999px;padding:6px 14px;cursor:pointer}
 .mini:hover{background:#000;color:#fff}
+.wide{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:100%}
+.pic{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #000;-webkit-user-drag:none}
+#n-prev{max-width:140px}
+.thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:2px solid #000;-webkit-user-drag:none}
+#n-pic{font:inherit}
 </style>
 </head>
 <body>
@@ -126,8 +131,12 @@ body.out nav,body.out .bal,body.out #out{display:none}
 <section id="admin" class="hidden">
     <h1>Admin</h1>
     <p class="sub">Changes here apply on this device only.</p>
-    <div class="card"><h3>Crowns</h3><div class="row"><input id="a-amt" type="number" min="0" value="500"><button class="mini" id="a-add">Add</button><button class="mini" id="a-set">Set balance</button></div></div>
-    <div class="card"><h3>Store prices</h3><div id="a-prices"></div></div>
+    <div class="card"><h3>Your crowns</h3><div class="row"><input id="a-amt" type="number" min="0" value="500"><button class="mini" id="a-add">Add</button><button class="mini" id="a-set">Set balance</button></div></div>
+    <div class="card"><h3>Give crowns</h3><div class="row"><input id="g-user" class="grow" placeholder="Username" maxlength="20" autocomplete="off"><input id="g-amt" type="number" min="1" value="100"><button class="mini" id="g-send">Give</button></div></div>
+    <div class="card"><h3>Add item</h3><div class="row"><input id="n-name" class="grow" placeholder="Item name" maxlength="40"><input id="n-price" type="number" min="0" placeholder="Price"></div><input id="n-pic" type="file" accept="image/*"><img id="n-prev" class="pic hidden" alt=""><div class="row"><button class="mini" id="n-add">Add item</button></div></div>
+    <div class="card"><h3>Store items</h3><div id="a-prices"></div></div>
+    <div class="card"><h3>Add league</h3><div class="row"><input id="l-name" class="grow" placeholder="League name" maxlength="40"><input id="l-prize" type="number" min="0" placeholder="Prize"></div><input id="l-desc" class="wide" placeholder="Description (optional)" maxlength="120"><textarea id="l-teams" class="wide" rows="4" placeholder="Teams, one per line. Optional: Name, won, lost"></textarea><div class="row"><button class="mini" id="l-add">Add league</button></div></div>
+    <div class="card"><h3>Leagues</h3><div id="a-leagues"></div></div>
     <div class="card"><h3>Accounts on this device</h3><div id="a-accts"></div></div>
     <div class="card"><h3>Reset</h3><p>Sets the balance back to 1,000 and clears owned items.</p><div class="row"><button class="mini" id="a-reset">Reset store data</button></div></div>
   </section>
@@ -135,23 +144,14 @@ body.out nav,body.out .bal,body.out #out{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const ITEMS=[
- {id:"banner",ico:"🏳️",name:"Profile banner",desc:"A custom banner across the top of your profile.",price:150},
- {id:"name",ico:"✨",name:"Golden name",desc:"Your name shows in gold everywhere.",price:300},
- {id:"kit",ico:"👕",name:"Team kit pack",desc:"Three alternate kits for your team.",price:450},
- {id:"boost",ico:"⚡",name:"Season booster",desc:"Earn extra points for one full season.",price:600},
- {id:"stadium",ico:"🏟️",name:"Stadium theme",desc:"Change how your home stadium looks.",price:800},
- {id:"trophy",ico:"🏆",name:"Trophy cabinet",desc:"Show off every trophy you win.",price:1200}
-];
-const LEAGUES=[
- {id:"bronze",name:"Bronze League",color:"#b9783f",prize:500,desc:"Where every team starts.",teams:[["Harbor FC",9,2],["Northgate",8,3],["Red Lions",6,5],["Old Mill",4,7],["Fenwick",1,10]]},
- {id:"silver",name:"Silver League",color:"#a9b2c3",prize:1500,desc:"Mid-table fights and tight finishes.",teams:[["Storm United",10,2],["Ironbridge",9,3],["Vale Rovers",7,5],["Kingsway",5,7],["Dunmore",2,10]]},
- {id:"gold",name:"Gold League",color:"#e3b43a",prize:4000,desc:"The best teams in the region.",teams:[["Royal Athletic",11,1],["Crestfield",10,2],["Solar City",7,5],["Blackwater",6,6],["Eastbourne",3,9]]},
- {id:"crown",name:"Crown League",color:"#8f63ff",prize:10000,desc:"Top tier. Winners take the biggest prize.",teams:[["Monarch FC",12,0],["Sovereign",10,2],["Regent Town",8,4],["Highcourt",6,6],["Scepter SC",4,8]]}
-];
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
+const ITEMS=load("cm-items"),LEAGUES=load("cm-leagues");
+const saveList=(k,a)=>{try{localStorage.setItem(k,JSON.stringify(a));return true}catch(e){return false}};
 let S={crowns:1000,owned:[]};
-try{const r=localStorage.getItem("cm-state");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem("cm-state",JSON.stringify(S))}catch(e){}};
+const bals=()=>{try{return JSON.parse(localStorage.getItem("cm-bal")||"{}")}catch(e){return{}}};
+let curKey=null;
+function loadS(){curKey=user?user.toLowerCase():null;S=Object.assign({crowns:1000,owned:[]},curKey?bals()[curKey]:null)}
+const save=()=>{if(!curKey)return;try{const B=bals();B[curKey]={crowns:S.crowns,owned:S.owned};localStorage.setItem("cm-bal",JSON.stringify(B))}catch(e){}};
 const $=id=>document.getElementById(id);
 const crown=cls=>`<svg class="${cls||""}" aria-hidden="true"><use href="#crown"/></svg>`;
 const fmt=n=>n.toLocaleString("en-US");
@@ -160,11 +160,11 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 
 function renderBal(){$("bal").textContent=fmt(S.crowns)}
 function renderStore(){
- $("items").innerHTML=ITEMS.map(i=>{
+ $("items").innerHTML=ITEMS.length?ITEMS.map(i=>{
   const own=S.owned.includes(i.id),poor=S.crowns<i.price;
-  return `<div class="card"><div class="ico">${i.ico}</div><h3>${i.name}</h3><p>${i.desc}</p>
+  return `<div class="card">${i.img?`<img class="pic" src="${i.img}" alt="" draggable="false">`:""}<h3>${esc(i.name)}</h3>
   <div class="price">${crown()}${fmt(i.price)}</div>
-  <button class="buy ${own?"owned":""}" data-id="${i.id}" ${own||poor?"disabled":""}>${own?"Owned":poor?"Not enough crowns":"Buy"}</button></div>`}).join("");
+  <button class="buy ${own?"owned":""}" data-id="${esc(i.id)}" ${own||poor?"disabled":""}>${own?"Owned":poor?"Not enough crowns":"Buy"}</button></div>`}).join(""):"<p class=\"sub\">Nothing in the shop yet.</p>";
 }
 $("items").addEventListener("click",e=>{
  const b=e.target.closest(".buy");if(!b)return;
@@ -176,17 +176,16 @@ $("add").onclick=()=>{S.crowns+=500;save();renderBal();renderStore();toast("Adde
 
 let sel=null;
 function renderLeagues(){
- $("lgrid").innerHTML=LEAGUES.map(l=>`<button class="card lg" data-id="${l.id}" aria-pressed="${sel===l.id}">
-  <div class="tier" style="background:${l.color}"></div><h3>${l.name}</h3><p>${l.desc}</p>
-  <div class="price">${crown()}${fmt(l.prize)} prize pool</div></button>`).join("");
+ $("lgrid").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<button class="card lg" data-id="${l.id}" aria-pressed="${sel===l.id}"><h3>${esc(l.name)}</h3><p>${esc(l.desc||"")}</p>
+  <div class="price">${crown()}${fmt(l.prize)} prize pool</div></button>`).join(""):"<p class=\"sub\">No leagues yet.</p>";
  const d=$("detail");
  const l=LEAGUES.find(x=>x.id===sel);
  if(!l){d.classList.add("hidden");return}
  const rows=l.teams.map(t=>({n:t[0],w:t[1],l:t[2],p:t[1]*3})).sort((a,b)=>b.p-a.p);
  d.classList.remove("hidden");
- d.innerHTML=`<h2>${l.name}</h2><div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>
+ d.innerHTML=`<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p><div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>
  <div class="wrap"><table><thead><tr><th>#</th><th>Team</th><th>Won</th><th>Lost</th><th>Points</th></tr></thead><tbody>
- ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.n}</td><td>${r.w}</td><td>${r.l}</td><td>${r.p}</td></tr>`).join("")}</tbody></table></div>`;
+ ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.p}</td></tr>`).join("")}</tbody></table></div>`;
 }
 $("lgrid").addEventListener("click",e=>{
  const b=e.target.closest(".lg");if(!b)return;
@@ -242,18 +241,42 @@ $("t-store").onclick=()=>{location.hash="store"};
 $("t-leagues").onclick=()=>{location.hash="leagues"};
 const isAdmin=()=>!!user&&user.toLowerCase()==="mizshy";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-try{const pr=JSON.parse(localStorage.getItem("cm-prices")||"{}");ITEMS.forEach(i=>{if(pr[i.id]>=0)i.price=pr[i.id]})}catch(e){}
+
 function renderAdmin(){
- $("a-prices").innerHTML=ITEMS.map(i=>`<div class="row" style="margin:6px 0"><span class="grow">${i.ico} ${i.name}</span><input type="number" min="0" value="${i.price}"><button class="mini" data-save="${i.id}">Save</button></div>`).join("");
+ $("a-prices").innerHTML=ITEMS.length?ITEMS.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span><input type="number" min="0" value="${i.price}"><button class="mini" data-save="${i.id}">Save</button><button class="mini" data-rm="${i.id}">Delete</button></div>`).join(""):"<p>No items yet.</p>";
+ $("a-leagues").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(l.name)}</span><span>${fmt(l.prize)} crowns</span><button class="mini" data-rml="${l.id}">Delete</button></div>`).join(""):"<p>No leagues yet.</p>";
  const A=accts(),ks=Object.keys(A);
- $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
+ $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span><span>${fmt((bals()[k]||{crowns:1000}).crowns)} crowns</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
 }
 $("a-add").onclick=()=>{if(!isAdmin())return;const n=parseInt($("a-amt").value,10);if(!(n>0))return;S.crowns+=n;save();renderBal();renderStore();toast("Added "+fmt(n)+" crowns")};
 $("a-set").onclick=()=>{if(!isAdmin())return;const n=parseInt($("a-amt").value,10);if(!(n>=0))return;S.crowns=n;save();renderBal();renderStore();toast("Balance set to "+fmt(n))};
-$("a-prices").addEventListener("click",e=>{const id=e.target.dataset.save;if(!id||!isAdmin())return;const n=parseInt(e.target.parentElement.querySelector("input").value,10);const it=ITEMS.find(i=>i.id===id);if(!it||!(n>=0))return;it.price=n;try{const pr=JSON.parse(localStorage.getItem("cm-prices")||"{}");pr[id]=n;localStorage.setItem("cm-prices",JSON.stringify(pr))}catch(x){}renderStore();toast("Price saved")});
-$("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}renderAdmin();toast("Account deleted")});
+$("a-prices").addEventListener("click",e=>{if(!isAdmin())return;const d=e.target.dataset;
+ if(d.save){const n=parseInt(e.target.parentElement.querySelector("input").value,10),it=ITEMS.find(i=>i.id===d.save);if(!it||!(n>=0))return;it.price=n;saveList("cm-items",ITEMS);renderStore();toast("Price saved")}
+ if(d.rm){const x=ITEMS.findIndex(i=>i.id===d.rm);if(x<0)return;ITEMS.splice(x,1);saveList("cm-items",ITEMS);renderAdmin();renderStore();toast("Item deleted")}});
+$("a-leagues").addEventListener("click",e=>{const id=e.target.dataset.rml;if(!id||!isAdmin())return;const x=LEAGUES.findIndex(l=>l.id===id);if(x<0)return;LEAGUES.splice(x,1);saveList("cm-leagues",LEAGUES);if(sel===id)sel=null;renderAdmin();toast("League deleted")});
+let imgData="";
+$("n-pic").onchange=e=>{const f=e.target.files[0];imgData="";if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);imgData=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(u);$("n-prev").src=imgData;$("n-prev").classList.remove("hidden")};im.onerror=()=>toast("Could not read that picture");im.src=u};
+$("n-add").onclick=()=>{if(!isAdmin())return;const name=$("n-name").value.trim(),price=parseInt($("n-price").value,10);
+ if(!name||!(price>=0)){toast("Enter a name and a price");return}
+ ITEMS.push({id:"i"+Date.now(),name,price,img:imgData});
+ if(!saveList("cm-items",ITEMS)){ITEMS.pop();toast("Not enough storage. Try a smaller picture.");return}
+ $("n-name").value="";$("n-price").value="";$("n-pic").value="";imgData="";$("n-prev").classList.add("hidden");renderAdmin();renderStore();toast("Item added")};
+$("l-add").onclick=()=>{if(!isAdmin())return;const name=$("l-name").value.trim(),prize=parseInt($("l-prize").value,10)||0;
+ if(!name){toast("Enter a league name");return}
+ const teams=$("l-teams").value.split("\n").map(s=>s.split(",").map(x=>x.trim())).filter(a=>a[0]).map(a=>[a[0],parseInt(a[1],10)||0,parseInt(a[2],10)||0]);
+ LEAGUES.push({id:"l"+Date.now(),name,prize,desc:$("l-desc").value.trim(),teams});
+ if(!saveList("cm-leagues",LEAGUES)){LEAGUES.pop();toast("Could not save the league");return}
+ ["l-name","l-prize","l-desc","l-teams"].forEach(id=>$(id).value="");renderAdmin();toast("League added")};
+$("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}const B=bals();delete B[k];try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}renderAdmin();toast("Account deleted")});
 let rc=false;
 $("a-reset").onclick=()=>{if(!isAdmin())return;const b=$("a-reset");if(!rc){rc=true;b.textContent="Click again to confirm";setTimeout(()=>{rc=false;b.textContent="Reset store data"},3000);return}rc=false;b.textContent="Reset store data";S.crowns=1000;S.owned=[];save();renderBal();renderStore();toast("Store data reset")};
+$("g-send").onclick=()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k=u.toLowerCase(),n=parseInt($("g-amt").value,10),A=accts();
+ if(!A[k]){toast("No account named "+u+" on this device");return}
+ if(!(n>0)){toast("Enter an amount above 0");return}
+ const B=bals(),r=B[k]||{crowns:1000,owned:[]};r.crowns+=n;B[k]=r;
+ try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}
+ if(k===curKey){S.crowns=r.crowns;renderBal();renderStore()}
+ $("g-user").value="";renderAdmin();toast("Gave "+fmt(n)+" crowns to "+A[k].u)};
 $("t-admin").onclick=()=>{location.hash="admin"};
 const route=()=>{
  let h=location.hash.replace("#","");
@@ -262,6 +285,9 @@ const route=()=>{
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
  document.body.classList.toggle("out",!user);
+ const ck=user?user.toLowerCase():null;
+ if(ck!==curKey){loadS();renderBal();renderStore()}
+ $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
  show(h);
 };
