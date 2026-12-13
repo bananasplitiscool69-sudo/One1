@@ -57,16 +57,23 @@ th{color:var(--muted);font-weight:600;font-size:.85rem}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .hidden{display:none}
-body{user-select:none;-webkit-user-select:none}
+body{user-select:text;-webkit-user-select:text}
+button,nav,.brand{user-select:none;-webkit-user-select:none}
 input{user-select:text;-webkit-user-select:text}
-body.out nav,body.out .bal,body.out #out{display:none}
-#out{font:inherit;font-weight:600;border:2px solid #000;background:#fff;color:#000;border-radius:10px;padding:7px 12px;cursor:pointer}
+body.out nav,body.out .bal,body.out #menu{display:none}
+#menu{position:relative}
+#mbtn{display:flex;align-items:center;justify-content:center;width:42px;height:38px;padding:0;border:1px solid #ffffff40;background:transparent;color:#fff;border-radius:10px;cursor:pointer}
+#mbtn svg{width:22px;height:22px}
+#mpop{position:absolute;right:0;top:calc(100% + 8px);min-width:170px;background:#1b1440;border:1px solid #7c5cff55;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:2px;z-index:30}
+#mpop.hidden{display:none}
+#mpop button{font:inherit;font-weight:600;text-align:left;background:none;border:0;color:#fff;padding:10px 12px;border-radius:8px;cursor:pointer}
+#mpop button:hover{background:#ffffff1a}
 #signup{max-width:480px;margin:12px auto 0}
 #sf{display:flex;flex-direction:column;gap:10px}
 #signup input{font:inherit;padding:10px 12px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:100%}
 #signup .swap{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px}
 #err{color:#b00020;min-height:1.2em;margin:0;font-size:.9rem}
-#admin .card{margin-bottom:14px}
+#admin .card,#account .card{margin-bottom:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row input{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:110px}
 .row .grow{flex:1;min-width:120px}
@@ -105,7 +112,6 @@ body.sg{--line:#ffffff22}
 body.sg .bal{color:#fff}
 body.sg .bal svg{color:#b794ff}
 body.sg .bal button{background:#fff;color:#000}
-body.sg #out{background:transparent;color:#fff;border-color:#ffffff40}
 body.sg nav button[aria-selected="true"]{background:#ffffff1f;color:#fff}
 body.sg .mini{background:transparent;color:#fff;border-color:#ffffff40}
 body.sg .detail{background:#ffffff0d;border:1px solid #7c5cff55}
@@ -140,8 +146,8 @@ body.sg{color-scheme:dark}
 body.sg button:focus-visible{outline-color:#a994ff}
 body.sg .toast{background:#1b1440;border:1px solid #7c5cff}
 body.sg .mini:hover{background:#7c5cff;border-color:#7c5cff;color:#fff}
-#store h1,#admin h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
-#store .sub,#admin .sub{margin:6px 0 16px;font-size:.9rem}
+#store h1,#admin h1,#account h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
+#store .sub,#admin .sub,#account .sub{margin:6px 0 16px;font-size:.9rem}
 body.sg .card{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;color:#fff}
 body.sg #items .card{transition:border-color .15s}
 body.sg #items .card:hover{border-color:#7c5cff}
@@ -154,7 +160,8 @@ body.sg .buy.owned{background:transparent;color:#5be3a4;border:1px solid #5be3a4
 body.sg .row input,body.sg .wide,body.sg .sel{background:#ffffff0a;border:1px solid #ffffff1f;color:#fff}
 body.sg .row input::placeholder,body.sg .wide::placeholder{color:#8f87ad}
 body.sg .sel option{color:#000}
-body.boot main,body.boot nav,body.boot .bal,body.boot #out{visibility:hidden}
+body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
+.acc-av{margin:0 0 6px;width:64px;height:64px;font-size:1.3rem}
 </style>
 </head>
 <body class="sg boot">
@@ -169,7 +176,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #out{visibility:hidden}
       <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
       <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
     </nav>
-    <button id="out">Log out</button>
+    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
   </div>
 </header>
 
@@ -200,6 +207,12 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #out{visibility:hidden}
     <div class="tabs" id="lg-tabs"></div>
     <div class="detail hidden" id="detail"></div>
     <div id="lgrid"></div>
+  </section>
+<section id="account" class="hidden">
+    <h1>My account</h1>
+    <p class="sub">Your profile and what you own.</p>
+    <div class="card"><div class="lc-logo acc-av" id="acc-av"></div><h3 id="acc-name"></h3><p id="acc-id"></p><div class="price" id="acc-bal"></div></div>
+    <div class="card"><h3>Owned items</h3><div id="acc-items"></div></div>
   </section>
 <section id="admin" class="hidden">
     <h1>Admin</h1>
@@ -283,9 +296,10 @@ $("lg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("lg-search").addEventListener("input",e=>{lgQ=e.target.value;renderLeagues()});
 
 function show(tab){
- for(const k of ["signup","store","leagues","admin"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
+ for(const k of ["signup","store","leagues","admin","account"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
  if(tab==="leagues")renderLeagues();
  if(tab==="admin")renderAdmin();
+ if(tab==="account")renderAccount();
 }
 let user=null;
 try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
@@ -321,7 +335,11 @@ async function finishLogin(){
  if(ok)toast("Welcome, "+user);else $("err").textContent="Discord sign-in failed. Try again.";
  return ok;
 }
-$("out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
+$("mbtn").onclick=e=>{e.stopPropagation();const h=$("mpop").classList.toggle("hidden");$("mbtn").setAttribute("aria-expanded",String(!h))};
+addEventListener("click",()=>{$("mpop").classList.add("hidden");$("mbtn").setAttribute("aria-expanded","false")});
+$("m-acct").onclick=()=>{location.hash="account"};
+$("m-out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
+function renderAccount(){const a=accts()[curKey]||{};$("acc-name").textContent=user||"";$("acc-av").textContent=(user||"?").slice(0,2).toUpperCase();$("acc-id").textContent=a.id?"Discord ID: "+a.id:"";$("acc-bal").innerHTML=crown()+fmt(S.crowns)+" prisms";const o=ITEMS.filter(i=>S.owned.includes(i.id));$("acc-items").innerHTML=o.length?o.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span></div>`).join(""):"<p>You don't own anything yet.</p>"}
 $("t-store").onclick=()=>{location.hash="store"};
 $("t-leagues").onclick=()=>{location.hash="leagues"};
 const isAdmin=()=>!!user&&user.toLowerCase()==="mizshy";
@@ -370,8 +388,8 @@ $("g-send").onclick=()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k
 $("t-admin").onclick=()=>{location.hash="admin"};
 const route=()=>{
  let h=location.hash.replace("#","");
- if(!["store","leagues","signup","admin"].includes(h))h=user?"store":"signup";
- if(!user&&(h==="store"||h==="admin"))h="signup";
+ if(!["store","leagues","signup","admin","account"].includes(h))h=user?"store":"signup";
+ if(!user&&(h==="store"||h==="admin"||h==="account"))h="signup";
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
  document.body.classList.toggle("out",!user);
