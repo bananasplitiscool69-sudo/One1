@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>MajorX</title>
 <meta name="description" content="MajorX For PQ">
-<meta name="claude:search" content="MajorX opens on a dark purple Discord sign-in page headed MajorX For PQ. Visitors can view leagues without signing in. The store unlocks after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a black crown icon. A second tab lists leagues; click one to see its standings and prize pool. Clean black and white look with bold outlines.">
+<meta name="claude:search" content="MajorX opens on a dark purple Discord sign-in page headed MajorX For PQ. Visitors can view leagues without signing in. The store unlocks after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a crown icon. A second tab lists leagues; click one to see its standings and prize pool. Every page shares one dark purple look with bold italic headings.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
@@ -139,9 +139,30 @@ body.sg .detail{background:#ffffff0d;border:1px solid #7c5cff55}
 .sel{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000}
 .lab{font-size:.8rem;color:var(--muted)}
 #l-banprev,#l-logoprev{max-width:140px}
+
+/* Leagues look on every page */
+body.sg{color-scheme:dark}
+body.sg button:focus-visible{outline-color:#a994ff}
+body.sg .toast{background:#1b1440;border:1px solid #7c5cff}
+body.sg .mini:hover{background:#7c5cff;border-color:#7c5cff;color:#fff}
+#store h1,#admin h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
+#store .sub,#admin .sub{margin:6px 0 16px;font-size:.9rem}
+body.sg .card{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;color:#fff}
+body.sg #items .card{transition:border-color .15s}
+body.sg #items .card:hover{border-color:#7c5cff}
+body.sg .card h3{font-weight:800}
+body.sg .price svg{color:#a994ff}
+body.sg .pic,body.sg .thumb{border:1px solid #7c5cff55}
+body.sg .buy{background:linear-gradient(90deg,#7c5cff,#4f46e5);color:#fff;font-weight:800;letter-spacing:.02em}
+body.sg .buy:disabled{background:#ffffff12;color:var(--muted)}
+body.sg .buy.owned{background:transparent;color:#5be3a4;border:1px solid #5be3a4}
+body.sg .row input,body.sg .wide,body.sg .sel{background:#ffffff0a;border:1px solid #ffffff1f;color:#fff}
+body.sg .row input::placeholder,body.sg .wide::placeholder{color:#8f87ad}
+body.sg .sel option{color:#000}
+body.sg #home #go{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-size:clamp(1.6rem,6vw,2.4rem);color:#fff;border:0;background:linear-gradient(90deg,#7c5cff,#4f46e5)}
 </style>
 </head>
-<body>
+<body class="sg">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v2.5H3zM2.5 7.5l4.6 4L12 4l4.9 7.5 4.6-4-2 9.5H4.5z"/></symbol></svg>
 
 <header>
@@ -276,7 +297,7 @@ const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function fit(){const d=devicePixelRatio||1;W=innerWidth;H=Math.max(innerHeight,screen.height||0);cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";cx.setTransform(d,0,0,d,0,0)}
 function size(){fit();
  P=Array.from({length:Math.round(W*H/5500)},()=>({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*2,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2}))}
-function draw(){cx.clearRect(0,0,W,H);cx.fillStyle="#000";
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle="#7c5cff77";
  const g=$("go").getBoundingClientRect(),gr=g.height/2,gy=g.top+gr,ax=g.left+gr,bx=g.right-gr;
  for(const p of P){if(!still){p.x+=p.vx;p.y+=p.vy;if(p.x<-5)p.x=W+5;if(p.x>W+5)p.x=-5;if(p.y<-5)p.y=H+5;if(p.y>H+5)p.y=-5}
   if(g.width){const qx=Math.min(Math.max(p.x,ax),bx),dx=p.x-qx,dy=p.y-gy,R=gr+p.r+8,dd=Math.hypot(dx,dy);
@@ -290,7 +311,6 @@ function show(tab){
  if(tab==="leagues")renderLeagues();
  if(tab==="admin")renderAdmin();
  dots(tab==="home");
- document.body.classList.toggle("sg",tab==="signup"||tab==="leagues");
 }
 let user=null;
 try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
