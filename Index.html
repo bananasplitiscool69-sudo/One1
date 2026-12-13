@@ -185,7 +185,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
       <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
       <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
     </nav>
-    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button">League panel</button><button id="m-mp" type="button">Manager panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
+    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button" class="hidden">League panel</button><button id="m-mp" type="button" class="hidden">Manager panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
   </div>
 </header>
 
@@ -370,7 +370,7 @@ async function finishLogin(){
  if(ok)toast("Welcome, "+user);else $("err").textContent="Discord sign-in failed. Try again.";
  return ok;
 }
-$("mbtn").onclick=e=>{e.stopPropagation();const h=$("mpop").classList.toggle("hidden");$("mbtn").setAttribute("aria-expanded",String(!h))};
+$("mbtn").onclick=e=>{e.stopPropagation();updMenu();const h=$("mpop").classList.toggle("hidden");$("mbtn").setAttribute("aria-expanded",String(!h))};
 addEventListener("click",()=>{$("mpop").classList.add("hidden");$("mbtn").setAttribute("aria-expanded","false")});
 $("m-acct").onclick=()=>{location.hash="account"};
 $("m-out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
@@ -389,6 +389,7 @@ $("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$(
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
 function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM()}
 function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
+function updMenu(){$("m-lp").classList.toggle("hidden",!user||!managed().length);$("m-mp").classList.toggle("hidden",!user||!myTeams().length)}
 const myTeams=()=>{const r=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{if(t[3]&&String(t[3]).toLowerCase()===ku())r.push({l,t})}));return r};
 function curTeam(){const v=$("mp-sel").value,k=v.indexOf("|"),l=LEAGUES.find(x=>x.id===v.slice(0,k)),t=l&&(l.teams||[]).find(x=>x[0]===v.slice(k+1));return l&&t?{l,t}:null}
 function avHTML(a,u){const ini=esc(((a&&a.u)||u).slice(0,2).toUpperCase());return a&&a.av&&a.id?`<span class="av"><img src="https://cdn.discordapp.com/avatars/${esc(a.id)}/${esc(a.av)}.png?size=64" alt="" draggable="false" data-i="${ini}"></span>`:`<span class="av">${ini}</span>`}
@@ -481,12 +482,15 @@ const route=()=>{
  if(!user&&(h==="store"||h==="admin"||h==="account"||h==="lpanel"||h==="mpanel"))h="signup";
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
+ if(h==="lpanel"&&!managed().length)h="store";
+ if(h==="mpanel"&&!myTeams().length)h="store";
  document.body.classList.toggle("out",!user);
  document.body.classList.remove("boot");
  const ck=user?user.toLowerCase():null;
  if(ck!==curKey){loadS();renderBal();renderStore()}
  $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
+ updMenu();
  $("l-back").classList.toggle("hidden",!!user);
  show(h);
 };
