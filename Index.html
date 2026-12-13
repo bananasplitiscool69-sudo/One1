@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ONE1</title>
-<meta name="claude:search" content="ONE1 opens on a plain white home page with slowly drifting black dots and a centered visit one1 button that opens a Discord sign-in page. The store and leagues tabs unlock after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a black crown icon. A second tab lists leagues; click one to see its standings and prize pool. Clean black and white look with bold outlines.">
+<title>MajorX</title>
+<meta name="description" content="MajorX For PQ">
+<meta name="claude:search" content="MajorX opens on a dark purple Discord sign-in page headed MajorX For PQ. Visitors can view leagues without signing in. The store unlocks after signing in, and one account also gets an admin page. It is an online store where you spend a currency called crowns. Your crown balance sits in the top bar next to a black crown icon. A second tab lists leagues; click one to see its standings and prize pool. Clean black and white look with bold outlines.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffffff;--panel:#ffffff;--line:#e3e3e3;--text:#000000;--muted:#5c5c5c;--accent:#000000;--accent-text:#ffffff;--soft:#f0f0f0;--ok:#127a4f;--chip:#000000;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -65,7 +67,7 @@ input{user-select:text;-webkit-user-select:text}
 #home a{-webkit-user-drag:none}
 body.out nav,body.out .bal,body.out #out{display:none}
 #out{font:inherit;font-weight:600;border:2px solid #000;background:#fff;color:#000;border-radius:10px;padding:7px 12px;cursor:pointer}
-#signup{max-width:380px;margin:40px auto 0}
+#signup{max-width:480px;margin:12px auto 0}
 #sf{display:flex;flex-direction:column;gap:10px}
 #signup input{font:inherit;padding:10px 12px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:100%}
 #signup .swap{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px}
@@ -81,6 +83,62 @@ body.out nav,body.out .bal,body.out #out{display:none}
 #n-prev{max-width:140px}
 .thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;border:2px solid #000;-webkit-user-drag:none}
 #n-pic{font:inherit}
+
+body.sg{--bg:#120d26;--text:#fff;--muted:#b3aad1;background:radial-gradient(130% 70% at 50% 0%,#3a2480 0%,#17102f 55%,#0d0919 100%) fixed}
+body.sg header{border-bottom-color:#ffffff1f}
+body.sg .brand svg{color:#fff}
+body.sg #err{color:#ff8a9a}
+.sg-hero{text-align:center;margin-top:8px}
+.sg-title,.sg-h2,.sg-btn{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase}
+.sg-title{font-size:clamp(3.4rem,17vw,5.8rem);line-height:.92;margin:0;color:#fff}
+.sg-desc{color:var(--muted);margin:10px 0 0}
+.sg-cards{position:relative;height:160px;margin:20px 0 10px}
+.sg-c{position:absolute;top:6px;width:100px;height:146px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:800;border:1.5px solid #ffffff40}
+.sg-c svg{width:40px;height:40px;color:#fff}
+.sg-c.a{left:calc(50% - 108px);transform:rotate(-8deg);background:linear-gradient(160deg,#4a3516,#121212)}
+.sg-c.b{left:calc(50% - 4px);transform:rotate(6deg);background:linear-gradient(160deg,#5b3fd0,#1b1240)}
+.sg-panel{margin-top:28px;background:#ffffff0d;border:1px solid #7c5cff55;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.sg-tag{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:#a994ff;font-weight:700;border-left:3px solid #7c5cff;padding-left:8px}
+.sg-h2{font-size:2.2rem;margin:0;color:#fff;line-height:1}
+.sg-p{margin:0;color:var(--muted)}
+.sg-btn{display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.06em;font-size:1.15rem;color:#fff;border:0;border-radius:10px;padding:15px;background:linear-gradient(90deg,#7c5cff,#4f46e5);cursor:pointer}
+.sg-btn svg{width:22px;height:22px;fill:#fff}
+.sg-note{margin:0;color:var(--muted);font-size:.8rem}
+.sg-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff1f;padding-top:12px;margin-top:4px;color:var(--muted);font-size:.9rem}
+.sg-link{background:none;border:0;font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:#fff;cursor:pointer;padding:4px}
+
+body.sg{--line:#ffffff22}
+body.sg .bal,body.sg .bal svg{color:#fff}
+body.sg .bal button{background:#fff;color:#000}
+body.sg #out{background:transparent;color:#fff;border-color:#ffffff40}
+body.sg nav button[aria-selected="true"]{background:#ffffff1f;color:#fff}
+body.sg .mini{background:transparent;color:#fff;border-color:#ffffff40}
+body.sg .detail{background:#ffffff0d;border:1px solid #7c5cff55}
+.detail{margin-bottom:14px;scroll-margin-top:80px}
+.lg-title{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;margin:6px 0 0;line-height:1;color:#fff}
+.lg-sub{color:var(--muted);margin:6px 0 12px;font-size:.9rem}
+.chip{display:inline-block;background:#ffffff12;border:1px solid #ffffff1f;border-radius:999px;padding:5px 12px;font-size:.85rem;color:#fff}
+.chip b{font-weight:800}
+.srch{font:inherit;width:100%;padding:12px 14px;margin:14px 0 10px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff0a;color:#fff}
+.srch::placeholder{color:#8f87ad}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:inherit;font-size:.85rem;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:6px 8px;cursor:pointer;white-space:nowrap}
+.tabs button i{font-style:normal;font-size:.75rem;opacity:.7;margin-left:3px}
+.tabs button[aria-pressed="true"]{color:#fff;border-bottom-color:#7c5cff}
+#lgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:560px){#lgrid{grid-template-columns:repeat(2,1fr)}}
+.lc{text-align:left;font:inherit;color:#fff;cursor:pointer;background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;overflow:hidden;padding:0 0 14px;display:block;width:100%}
+.lc[aria-pressed="true"]{border-color:#7c5cff}
+.lc-ban{height:120px;background:linear-gradient(135deg,#3a2480,#14102a) center/cover no-repeat;position:relative}
+.lc-badge{position:absolute;top:10px;right:10px;background:#000a;border:1px solid #ffffff30;border-radius:8px;padding:2px 8px;font-weight:800;font-size:.8rem;color:#fff}
+.lc-logo{width:54px;height:54px;border-radius:50%;margin:-27px 0 0 14px;position:relative;background:#1b1440;border:2px solid #7c5cff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;overflow:hidden}
+.lc-logo img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.lc-name{font-weight:800;font-size:1.15rem;margin:10px 14px 0}
+.lc-meta{color:var(--muted);font-size:.85rem;margin:2px 14px 0}
+.sel{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000}
+.lab{font-size:.8rem;color:var(--muted)}
+#l-banprev,#l-logoprev{max-width:140px}
 </style>
 </head>
 <body>
@@ -106,11 +164,15 @@ body.out nav,body.out .bal,body.out #out{display:none}
     <button id="go" type="button">visit one1</button>
   </section>
   <section id="signup" class="hidden">
-    <div class="card">
-      <h1>Sign in</h1>
-      <p class="sub" style="margin:0">Use your Discord account to sign in.</p>
+    <div class="sg-hero"><h1 class="sg-title">MajorX</h1><p class="sg-desc">MajorX For PQ</p></div>
+    <div class="sg-panel">
+      <span class="sg-tag">Welcome back</span>
+      <h2 class="sg-h2">Sign in</h2>
+      <p class="sg-p">Your crowns, your items and your leagues are waiting for you.</p>
       <p id="err" role="alert"></p>
-      <button class="buy" id="dc" type="button">Continue with Discord</button>
+      <button id="dc" type="button" class="sg-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Continue with Discord</button>
+      <p class="sg-note">Your account comes with your Discord.</p>
+      <div class="sg-foot"><span>New to MajorX?</span><button id="vl" type="button" class="sg-link">View leagues →</button></div>
     </div>
   </section>
   <section id="store" class="hidden">
@@ -119,10 +181,14 @@ body.out nav,body.out .bal,body.out #out{display:none}
     <div class="grid" id="items"></div>
   </section>
   <section id="leagues" class="hidden">
-    <h1>Leagues</h1>
-    <p class="sub">Pick a league to see its standings and prize pool.</p>
-    <div class="grid" id="lgrid"></div>
+    <button class="mini hidden" id="l-back" type="button" style="margin-bottom:12px">← Back to sign in</button>
+    <h1 class="lg-title">Leagues</h1>
+    <p class="lg-sub">Every active competitive league, ranked by tier</p>
+    <span class="chip"><b id="lg-count">0</b> active leagues</span>
+    <input id="lg-search" class="srch" type="search" placeholder="Search leagues..." autocomplete="off">
+    <div class="tabs" id="lg-tabs"></div>
     <div class="detail hidden" id="detail"></div>
+    <div id="lgrid"></div>
   </section>
 <section id="admin" class="hidden">
     <h1>Admin</h1>
@@ -131,7 +197,14 @@ body.out nav,body.out .bal,body.out #out{display:none}
     <div class="card"><h3>Give crowns</h3><div class="row"><input id="g-user" class="grow" placeholder="Username" maxlength="20" autocomplete="off"><input id="g-amt" type="number" min="1" value="100"><button class="mini" id="g-send">Give</button></div></div>
     <div class="card"><h3>Add item</h3><div class="row"><input id="n-name" class="grow" placeholder="Item name" maxlength="40"><input id="n-price" type="number" min="0" placeholder="Price"></div><input id="n-pic" type="file" accept="image/*"><img id="n-prev" class="pic hidden" alt=""><div class="row"><button class="mini" id="n-add">Add item</button></div></div>
     <div class="card"><h3>Store items</h3><div id="a-prices"></div></div>
-    <div class="card"><h3>Add league</h3><div class="row"><input id="l-name" class="grow" placeholder="League name" maxlength="40"><input id="l-prize" type="number" min="0" placeholder="Prize"></div><input id="l-desc" class="wide" placeholder="Description (optional)" maxlength="120"><textarea id="l-teams" class="wide" rows="4" placeholder="Teams, one per line. Optional: Name, won, lost"></textarea><div class="row"><button class="mini" id="l-add">Add league</button></div></div>
+    <div class="card"><h3>Add league</h3>
+      <div class="row"><input id="l-name" class="grow" placeholder="League name" maxlength="40"><select id="l-tier" class="sel"><option>Unranked</option><option>S</option><option>A+</option><option>A</option><option>B+</option><option>B</option><option>C+</option><option>C</option><option>D</option></select></div>
+      <div class="row"><input id="l-comps" type="number" min="0" placeholder="Competitions"><input id="l-season" type="number" min="1" placeholder="Season"><input id="l-prize" type="number" min="0" placeholder="Prize"></div>
+      <label class="lab" for="l-ban">Banner picture</label><input id="l-ban" type="file" accept="image/*"><img id="l-banprev" class="pic hidden" alt="">
+      <label class="lab" for="l-logo">Logo picture</label><input id="l-logo" type="file" accept="image/*"><img id="l-logoprev" class="pic hidden" alt="">
+      <input id="l-desc" class="wide" placeholder="Description (optional)" maxlength="120">
+      <textarea id="l-teams" class="wide" rows="4" placeholder="Teams, one per line. Optional: Name, won, lost"></textarea>
+      <div class="row"><button class="mini" id="l-add">Add league</button></div></div>
     <div class="card"><h3>Leagues</h3><div id="a-leagues"></div></div>
     <div class="card"><h3>Accounts on this device</h3><div id="a-accts"></div></div>
     <div class="card"><h3>Reset</h3><p>Sets the balance back to 1,000 and clears owned items.</p><div class="row"><button class="mini" id="a-reset">Reset store data</button></div></div>
@@ -171,23 +244,32 @@ $("items").addEventListener("click",e=>{
 $("add").onclick=()=>{S.crowns+=500;save();renderBal();renderStore();toast("Added 500 crowns")};
 
 let sel=null;
+let lgTier="All",lgQ="";
+const tierKey=l=>{const t=l.tier||"Unranked";return t==="Unranked"?"U":t[0]};
 function renderLeagues(){
- $("lgrid").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<button class="card lg" data-id="${l.id}" aria-pressed="${sel===l.id}"><h3>${esc(l.name)}</h3><p>${esc(l.desc||"")}</p>
-  <div class="price">${crown()}${fmt(l.prize)} prize pool</div></button>`).join(""):"<p class=\"sub\">No leagues yet.</p>";
- const d=$("detail");
- const l=LEAGUES.find(x=>x.id===sel);
+ const keys=["S","A","B","C","D","U"],names={S:"Tier S",A:"Tier A",B:"Tier B",C:"Tier C",D:"Tier D",U:"Unranked"};
+ $("lg-count").textContent=LEAGUES.length;
+ $("lg-tabs").innerHTML=`<button data-t="All" aria-pressed="${lgTier==="All"}">All <i>${LEAGUES.length}</i></button>`+keys.map(k=>`<button data-t="${k}" aria-pressed="${lgTier===k}">${names[k]} <i>${LEAGUES.filter(l=>tierKey(l)===k).length}</i></button>`).join("");
+ const q=lgQ.trim().toLowerCase(),order="SABCDU";
+ const list=LEAGUES.filter(l=>(lgTier==="All"||tierKey(l)===lgTier)&&(!q||l.name.toLowerCase().includes(q))).sort((a,b)=>order.indexOf(tierKey(a))-order.indexOf(tierKey(b)));
+ $("lgrid").innerHTML=list.length?list.map(l=>{
+  const t=l.tier||"Unranked",init=esc((l.name||"?").trim().slice(0,2).toUpperCase());
+  return `<button class="lc" data-id="${l.id}" aria-pressed="${sel===l.id}"><div class="lc-ban"${l.banner?` style="background-image:url('${l.banner}')"`:""}>${t==="Unranked"?"":`<span class="lc-badge">${esc(t)}</span>`}</div><div class="lc-logo">${l.logo?`<img src="${l.logo}" alt="" draggable="false">`:init}</div><div class="lc-name">${esc(l.name)}</div><div class="lc-meta">${l.comps?l.comps+" competition"+(l.comps==1?"":"s")+" · ":""}Season ${l.season||1}</div></button>`}).join(""):`<p class="sub">${LEAGUES.length?"No leagues match.":"No leagues yet."}</p>`;
+ const d=$("detail"),l=LEAGUES.find(x=>x.id===sel);
  if(!l){d.classList.add("hidden");return}
- const rows=l.teams.map(t=>({n:t[0],w:t[1],l:t[2],p:t[1]*3})).sort((a,b)=>b.p-a.p);
+ const rows=(l.teams||[]).map(t=>({n:t[0],w:t[1],l:t[2],p:t[1]*3})).sort((a,b)=>b.p-a.p);
  d.classList.remove("hidden");
- d.innerHTML=`<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p><div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>
+ d.innerHTML=`<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p>${l.prize?`<div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>`:""}
  <div class="wrap"><table><thead><tr><th>#</th><th>Team</th><th>Won</th><th>Lost</th><th>Points</th></tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.p}</td></tr>`).join("")}</tbody></table></div>`;
 }
 $("lgrid").addEventListener("click",e=>{
- const b=e.target.closest(".lg");if(!b)return;
+ const b=e.target.closest(".lc");if(!b)return;
  sel=sel===b.dataset.id?null:b.dataset.id;renderLeagues();
  if(sel)$("detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
+$("lg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lgTier=b.dataset.t;renderLeagues()});
+$("lg-search").addEventListener("input",e=>{lgQ=e.target.value;renderLeagues()});
 
 const cv=$("dots"),cx=cv.getContext("2d");let P=[],raf=0,W=0,H=0;
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -208,6 +290,7 @@ function show(tab){
  if(tab==="leagues")renderLeagues();
  if(tab==="admin")renderAdmin();
  dots(tab==="home");
+ document.body.classList.toggle("sg",tab==="signup"||tab==="leagues");
 }
 let user=null;
 try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
@@ -220,6 +303,8 @@ $("dc").onclick=()=>{
  try{sessionStorage.setItem("cm-nonce",st)}catch(e){}
  location.href="https://discord.com/api/oauth2/authorize?client_id="+CLIENT_ID+"&redirect_uri="+encodeURIComponent(REDIR)+"&response_type=token&scope=identify&state="+st;
 };
+$("vl").onclick=()=>{location.hash="leagues"};
+$("l-back").onclick=()=>{location.hash="signup"};
 async function finishLogin(){
  const q=new URLSearchParams(location.hash.slice(1));
  if(!q.get("access_token"))return false;
@@ -241,7 +326,7 @@ async function finishLogin(){
  if(ok)toast("Welcome, "+user);else $("err").textContent="Discord sign-in failed. Try again.";
  return ok;
 }
-$("out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="home";route()};
+$("out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
 $("t-home").onclick=()=>{location.hash="home"};
 $("go").onclick=()=>{location.hash="signup";route()};
 $("t-store").onclick=()=>{location.hash="store"};
@@ -251,7 +336,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
 function renderAdmin(){
  $("a-prices").innerHTML=ITEMS.length?ITEMS.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span><input type="number" min="0" value="${i.price}"><button class="mini" data-save="${i.id}">Save</button><button class="mini" data-rm="${i.id}">Delete</button></div>`).join(""):"<p>No items yet.</p>";
- $("a-leagues").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(l.name)}</span><span>${fmt(l.prize)} crowns</span><button class="mini" data-rml="${l.id}">Delete</button></div>`).join(""):"<p>No leagues yet.</p>";
+ $("a-leagues").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(l.name)}</span><span>${esc(l.tier||"Unranked")}</span><button class="mini" data-rml="${l.id}">Delete</button></div>`).join(""):"<p>No leagues yet.</p>";
  const A=accts(),ks=Object.keys(A);
  $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span><span>${fmt((bals()[k]||{crowns:1000}).crowns)} crowns</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
 }
@@ -268,12 +353,17 @@ $("n-add").onclick=()=>{if(!isAdmin())return;const name=$("n-name").value.trim()
  ITEMS.push({id:"i"+Date.now(),name,price,img:imgData});
  if(!saveList("cm-items",ITEMS)){ITEMS.pop();toast("Not enough storage. Try a smaller picture.");return}
  $("n-name").value="";$("n-price").value="";$("n-pic").value="";imgData="";$("n-prev").classList.add("hidden");renderAdmin();renderStore();toast("Item added")};
-$("l-add").onclick=()=>{if(!isAdmin())return;const name=$("l-name").value.trim(),prize=parseInt($("l-prize").value,10)||0;
+const shrink=(f,max,cb)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL("image/jpeg",.78))};im.onerror=()=>toast("Could not read that picture");im.src=u};
+let banData="",logoData="";
+$("l-ban").onchange=e=>{banData="";const f=e.target.files[0];if(!f)return;shrink(f,640,d=>{banData=d;$("l-banprev").src=d;$("l-banprev").classList.remove("hidden")})};
+$("l-logo").onchange=e=>{logoData="";const f=e.target.files[0];if(!f)return;shrink(f,160,d=>{logoData=d;$("l-logoprev").src=d;$("l-logoprev").classList.remove("hidden")})};
+$("l-add").onclick=()=>{if(!isAdmin())return;const name=$("l-name").value.trim();
  if(!name){toast("Enter a league name");return}
- const teams=$("l-teams").value.split("\n").map(s=>s.split(",").map(x=>x.trim())).filter(a=>a[0]).map(a=>[a[0],parseInt(a[1],10)||0,parseInt(a[2],10)||0]);
- LEAGUES.push({id:"l"+Date.now(),name,prize,desc:$("l-desc").value.trim(),teams});
- if(!saveList("cm-leagues",LEAGUES)){LEAGUES.pop();toast("Could not save the league");return}
- ["l-name","l-prize","l-desc","l-teams"].forEach(id=>$(id).value="");renderAdmin();toast("League added")};
+ const teams=$("l-teams").value.split("\n").map(x=>x.split(",").map(y=>y.trim())).filter(a=>a[0]).map(a=>[a[0],parseInt(a[1],10)||0,parseInt(a[2],10)||0]);
+ LEAGUES.push({id:"l"+Date.now(),name,tier:$("l-tier").value,comps:parseInt($("l-comps").value,10)||0,season:parseInt($("l-season").value,10)||1,prize:parseInt($("l-prize").value,10)||0,desc:$("l-desc").value.trim(),teams,banner:banData,logo:logoData});
+ if(!saveList("cm-leagues",LEAGUES)){LEAGUES.pop();toast("Not enough storage. Try smaller pictures.");return}
+ ["l-name","l-comps","l-season","l-prize","l-desc","l-teams","l-ban","l-logo"].forEach(id=>$(id).value="");
+ banData="";logoData="";$("l-banprev").classList.add("hidden");$("l-logoprev").classList.add("hidden");$("l-tier").value="Unranked";renderAdmin();toast("League added")};
 $("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}const B=bals();delete B[k];try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}renderAdmin();toast("Account deleted")});
 let rc=false;
 $("a-reset").onclick=()=>{if(!isAdmin())return;const b=$("a-reset");if(!rc){rc=true;b.textContent="Click again to confirm";setTimeout(()=>{rc=false;b.textContent="Reset store data"},3000);return}rc=false;b.textContent="Reset store data";S.crowns=1000;S.owned=[];save();renderBal();renderStore();toast("Store data reset")};
@@ -287,8 +377,8 @@ $("g-send").onclick=()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k
 $("t-admin").onclick=()=>{location.hash="admin"};
 const route=()=>{
  let h=location.hash.replace("#","");
- if(!["home","store","leagues","signup","admin"].includes(h))h="home";
- if(!user&&(h==="store"||h==="leagues"||h==="admin"))h="signup";
+ if(!["home","store","leagues","signup","admin"].includes(h))h=user?"store":"signup";
+ if(!user&&(h==="home"||h==="store"||h==="admin"))h="signup";
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
  document.body.classList.toggle("out",!user);
@@ -296,6 +386,7 @@ const route=()=>{
  if(ck!==curKey){loadS();renderBal();renderStore()}
  $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
+ $("l-back").classList.toggle("hidden",!!user);
  show(h);
 };
 addEventListener("hashchange",route);
