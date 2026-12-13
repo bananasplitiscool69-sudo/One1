@@ -215,7 +215,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
     <div id="lp-body">
     <div class="card"><h3>League</h3><select id="lp-sel" class="sel"></select></div>
     <div class="card"><h3>Details</h3>
-      <div class="row"><input id="lp-comps" type="number" min="0" placeholder="Competitions"><input id="lp-season" type="number" min="1" placeholder="Season"><input id="lp-prize" type="number" min="0" placeholder="Prize"></div>
+      <div class="row"><input id="lp-season" type="number" min="1" placeholder="Season"></div>
       <input id="lp-desc" class="wide" placeholder="Description" maxlength="120">
       <div class="row"><button class="mini" id="lp-save">Save changes</button></div></div>
     <div class="card"><h3>Teams &amp; managers</h3><p>Add a team, then give it a manager. Their team shows on their profile.</p><div class="row"><input id="tm-name" class="grow" placeholder="Team name" maxlength="30"><input id="tm-mgr" class="grow" placeholder="Manager username (optional)" maxlength="20" autocomplete="off"><button class="mini" id="tm-add">Add team</button></div><div id="tm-list"></div></div></div>
@@ -366,7 +366,7 @@ $("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$(
  l.mgrs=l.mgrs||[];if(l.mgrs.includes(u)){toast("They already have it");return}
  l.mgrs.push(u);saveList("cm-leagues",LEAGUES);$("lm-user").value="";renderLM();toast("Gave "+accts()[u].u+" a panel for "+l.name)};
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
-function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-comps").value=l.comps||"";$("lp-season").value=l.season||"";$("lp-prize").value=l.prize||"";$("lp-desc").value=l.desc||"";renderTM()}
+function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM()}
 function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
 const curLP=()=>managed().find(x=>x.id===$("lp-sel").value);
 function renderTM(){const l=curLP();$("tm-list").innerHTML=l&&(l.teams||[]).length?l.teams.map((t,i)=>`<div class="row tm" style="margin:8px 0"><input class="grow" data-f="n" placeholder="Team" value="${esc(t[0])}"><input data-f="w" type="number" min="0" placeholder="Won" value="${t[1]||0}" style="width:70px"><input data-f="l" type="number" min="0" placeholder="Lost" value="${t[2]||0}" style="width:70px"><input class="grow" data-f="m" placeholder="Manager" value="${esc(t[3]||"")}"><button class="mini" data-tsave="${i}">Save</button><button class="mini" data-tdel="${i}">Delete</button></div>`).join(""):"<p>No teams yet.</p>"}
@@ -379,7 +379,7 @@ $("tm-list").addEventListener("click",e=>{const l=curLP();if(!l)return;const d=e
   t[0]=g("n");t[1]=parseInt(g("w"),10)||0;t[2]=parseInt(g("l"),10)||0;t[3]=g("m");saveList("cm-leagues",LEAGUES);toast("Team saved")}});
 $("lp-sel").onchange=fillLP;
 $("lp-save").onclick=()=>{const l=managed().find(x=>x.id===$("lp-sel").value);if(!l)return;
- l.comps=parseInt($("lp-comps").value,10)||0;l.season=parseInt($("lp-season").value,10)||1;l.prize=parseInt($("lp-prize").value,10)||0;l.desc=$("lp-desc").value.trim();
+ l.season=parseInt($("lp-season").value,10)||1;l.desc=$("lp-desc").value.trim();
  
  saveList("cm-leagues",LEAGUES);toast("League saved")};
 $("acc-pos").onchange=e=>{const A=accts(),k=curKey;if(!k||!A[k])return;A[k].pos=e.target.value;try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}toast(e.target.value?"Position set to "+e.target.value:"Position cleared")};
