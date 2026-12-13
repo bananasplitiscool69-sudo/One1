@@ -211,7 +211,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
 <section id="account" class="hidden">
     <h1>My account</h1>
     <p class="sub">Your profile and what you own.</p>
-    <div class="card"><div class="lc-logo acc-av" id="acc-av"></div><h3 id="acc-name"></h3><p id="acc-id"></p><div class="price" id="acc-bal"></div></div>
+    <div class="card"><div class="lc-logo acc-av" id="acc-av"></div><h3 id="acc-name"></h3><p id="acc-id"></p><div class="price" id="acc-bal"></div><label class="lab" for="acc-pos" style="margin-top:8px">Position</label><select id="acc-pos" class="sel" style="max-width:200px"><option value="">Not set</option><option>GK</option><option>CB</option><option>LB</option><option>RB</option><option>CDM</option><option>CM</option><option>CAM</option><option>LW</option><option>RW</option><option>ST</option></select></div>
     <div class="card"><h3>Owned items</h3><div id="acc-items"></div></div>
   </section>
 <section id="admin" class="hidden">
@@ -325,7 +325,7 @@ async function finishLogin(){
   if(!r.ok)throw new Error("api");
   const d=await r.json();
   user=d.username;
-  const A=accts();A[user.toLowerCase()]={u:user,id:d.id};
+  const A=accts();A[user.toLowerCase()]=Object.assign(A[user.toLowerCase()]||{},{u:user,id:d.id,av:d.avatar||""});
   try{localStorage.setItem("cm-accts",JSON.stringify(A));localStorage.setItem("cm-dsession",user)}catch(e){}
   ok=true;
  }catch(e){}
@@ -339,7 +339,8 @@ $("mbtn").onclick=e=>{e.stopPropagation();const h=$("mpop").classList.toggle("hi
 addEventListener("click",()=>{$("mpop").classList.add("hidden");$("mbtn").setAttribute("aria-expanded","false")});
 $("m-acct").onclick=()=>{location.hash="account"};
 $("m-out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
-function renderAccount(){const a=accts()[curKey]||{};$("acc-name").textContent=user||"";$("acc-av").textContent=(user||"?").slice(0,2).toUpperCase();$("acc-id").textContent=a.id?"Discord ID: "+a.id:"";$("acc-bal").innerHTML=crown()+fmt(S.crowns)+" prisms";const o=ITEMS.filter(i=>S.owned.includes(i.id));$("acc-items").innerHTML=o.length?o.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span></div>`).join(""):"<p>You don't own anything yet.</p>"}
+$("acc-pos").onchange=e=>{const A=accts(),k=curKey;if(!k||!A[k])return;A[k].pos=e.target.value;try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}toast(e.target.value?"Position set to "+e.target.value:"Position cleared")};
+function renderAccount(){const a=accts()[curKey]||{};$("acc-name").textContent=user||"";const av=$("acc-av");av.textContent=(user||"?").slice(0,2).toUpperCase();if(a.av&&a.id){const im=new Image();im.alt="";im.draggable=false;im.onload=()=>{av.textContent="";av.appendChild(im)};im.src="https://cdn.discordapp.com/avatars/"+a.id+"/"+a.av+".png?size=128"}$("acc-pos").value=a.pos||"";$("acc-id").textContent=a.id?"Discord ID: "+a.id:"";$("acc-bal").innerHTML=crown()+fmt(S.crowns)+" prisms";const o=ITEMS.filter(i=>S.owned.includes(i.id));$("acc-items").innerHTML=o.length?o.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span></div>`).join(""):"<p>You don't own anything yet.</p>"}
 $("t-store").onclick=()=>{location.hash="store"};
 $("t-leagues").onclick=()=>{location.hash="leagues"};
 const isAdmin=()=>!!user&&user.toLowerCase()==="mizshy";
