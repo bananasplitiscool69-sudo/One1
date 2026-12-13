@@ -176,7 +176,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
       <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
       <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
     </nav>
-    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button" class="hidden">League panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
+    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button">League panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
   </div>
 </header>
 
@@ -211,12 +211,14 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
 <section id="lpanel" class="hidden">
     <h1>League panel</h1>
     <p class="sub">Manage the leagues you've been given.</p>
+    <p class="sub hidden" id="lp-none">You haven't been given a league panel yet.</p>
+    <div id="lp-body">
     <div class="card"><h3>League</h3><select id="lp-sel" class="sel"></select></div>
     <div class="card"><h3>Details</h3>
       <div class="row"><input id="lp-comps" type="number" min="0" placeholder="Competitions"><input id="lp-season" type="number" min="1" placeholder="Season"><input id="lp-prize" type="number" min="0" placeholder="Prize"></div>
       <input id="lp-desc" class="wide" placeholder="Description" maxlength="120">
       <textarea id="lp-teams" class="wide" rows="6" placeholder="Teams, one per line: Name, won, lost"></textarea>
-      <div class="row"><button class="mini" id="lp-save">Save changes</button></div></div>
+      <div class="row"><button class="mini" id="lp-save">Save changes</button></div></div></div>
   </section>
 <section id="account" class="hidden">
     <h1>My account</h1>
@@ -233,7 +235,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
     <div class="card"><h3>Store items</h3><div id="a-prices"></div></div>
     <div class="card"><h3>Add league</h3>
       <div class="row"><input id="l-name" class="grow" placeholder="League name" maxlength="40"><select id="l-tier" class="sel"><option>Unranked</option><option>S</option><option>A+</option><option>A</option><option>B+</option><option>B</option><option>C+</option><option>C</option><option>D</option></select></div>
-      <div class="row"><input id="l-comps" type="number" min="0" placeholder="Competitions"><input id="l-season" type="number" min="1" placeholder="Season"><input id="l-prize" type="number" min="0" placeholder="Prize"></div>
+      <div class="row"><input id="l-season" type="number" min="1" placeholder="Season"></div>
       <label class="lab" for="l-ban">Banner picture</label><input id="l-ban" type="file" accept="image/*"><img id="l-banprev" class="pic hidden" alt="">
       <label class="lab" for="l-logo">Logo picture</label><input id="l-logo" type="file" accept="image/*"><img id="l-logoprev" class="pic hidden" alt="">
       <input id="l-desc" class="wide" placeholder="Description (optional)" maxlength="120">
@@ -364,7 +366,7 @@ $("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$(
  l.mgrs.push(u);saveList("cm-leagues",LEAGUES);$("lm-user").value="";renderLM();toast("Gave "+accts()[u].u+" a panel for "+l.name)};
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
 function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-comps").value=l.comps||"";$("lp-season").value=l.season||"";$("lp-prize").value=l.prize||"";$("lp-desc").value=l.desc||"";$("lp-teams").value=(l.teams||[]).map(t=>t.join(", ")).join("\n")}
-function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
+function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
 $("lp-sel").onchange=fillLP;
 $("lp-save").onclick=()=>{const l=managed().find(x=>x.id===$("lp-sel").value);if(!l)return;
  l.comps=parseInt($("lp-comps").value,10)||0;l.season=parseInt($("lp-season").value,10)||1;l.prize=parseInt($("lp-prize").value,10)||0;l.desc=$("lp-desc").value.trim();
@@ -404,9 +406,9 @@ $("l-logo").onchange=e=>{logoData="";const f=e.target.files[0];if(!f)return;shri
 $("l-add").onclick=()=>{if(!isAdmin())return;const name=$("l-name").value.trim();
  if(!name){toast("Enter a league name");return}
  const teams=$("l-teams").value.split("\n").map(x=>x.split(",").map(y=>y.trim())).filter(a=>a[0]).map(a=>[a[0],parseInt(a[1],10)||0,parseInt(a[2],10)||0]);
- LEAGUES.push({id:"l"+Date.now(),name,tier:$("l-tier").value,comps:parseInt($("l-comps").value,10)||0,season:parseInt($("l-season").value,10)||1,prize:parseInt($("l-prize").value,10)||0,desc:$("l-desc").value.trim(),teams,banner:banData,logo:logoData});
+ LEAGUES.push({id:"l"+Date.now(),name,tier:$("l-tier").value,comps:0,season:parseInt($("l-season").value,10)||1,prize:0,desc:$("l-desc").value.trim(),teams,banner:banData,logo:logoData});
  if(!saveList("cm-leagues",LEAGUES)){LEAGUES.pop();toast("Not enough storage. Try smaller pictures.");return}
- ["l-name","l-comps","l-season","l-prize","l-desc","l-teams","l-ban","l-logo"].forEach(id=>$(id).value="");
+ ["l-name","l-season","l-desc","l-teams","l-ban","l-logo"].forEach(id=>$(id).value="");
  banData="";logoData="";$("l-banprev").classList.add("hidden");$("l-logoprev").classList.add("hidden");$("l-tier").value="Unranked";renderAdmin();toast("League added")};
 $("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}const B=bals();delete B[k];try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}renderAdmin();toast("Account deleted")});
 let rc=false;
@@ -425,14 +427,12 @@ const route=()=>{
  if(!user&&(h==="store"||h==="admin"||h==="account"||h==="lpanel"))h="signup";
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
- if(h==="lpanel"&&!managed().length)h="store";
  document.body.classList.toggle("out",!user);
  document.body.classList.remove("boot");
  const ck=user?user.toLowerCase():null;
  if(ck!==curKey){loadS();renderBal();renderStore()}
  $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
- $("m-lp").classList.toggle("hidden",!managed().length);
  $("l-back").classList.toggle("hidden",!!user);
  show(h);
 };
