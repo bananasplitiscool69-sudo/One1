@@ -295,7 +295,7 @@ function show(tab){
 let user=null;
 try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
 const accts=()=>{try{return JSON.parse(localStorage.getItem("cm-accts")||"{}")}catch(e){return{}}};
-const CLIENT_ID="PUT_YOUR_DISCORD_CLIENT_ID_HERE";
+const CLIENT_ID="1581487987349266544";
 const REDIR=location.origin+location.pathname;
 $("dc").onclick=()=>{
  if(!/^\d{15,25}$/.test(CLIENT_ID)){$("err").textContent="Discord sign-in isn't set up yet. The site owner needs to add a Discord Client ID.";return}
