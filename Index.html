@@ -73,7 +73,7 @@ body.out nav,body.out .bal,body.out #menu{display:none}
 #signup input{font:inherit;padding:10px 12px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:100%}
 #signup .swap{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px}
 #err{color:#b00020;min-height:1.2em;margin:0;font-size:.9rem}
-#admin .card,#account .card{margin-bottom:14px}
+#admin .card,#account .card,#lpanel .card{margin-bottom:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row input{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:110px}
 .row .grow{flex:1;min-width:120px}
@@ -146,8 +146,8 @@ body.sg{color-scheme:dark}
 body.sg button:focus-visible{outline-color:#a994ff}
 body.sg .toast{background:#1b1440;border:1px solid #7c5cff}
 body.sg .mini:hover{background:#7c5cff;border-color:#7c5cff;color:#fff}
-#store h1,#admin h1,#account h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
-#store .sub,#admin .sub,#account .sub{margin:6px 0 16px;font-size:.9rem}
+#store h1,#admin h1,#account h1,#lpanel h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
+#store .sub,#admin .sub,#account .sub,#lpanel .sub{margin:6px 0 16px;font-size:.9rem}
 body.sg .card{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;color:#fff}
 body.sg #items .card{transition:border-color .15s}
 body.sg #items .card:hover{border-color:#7c5cff}
@@ -176,7 +176,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
       <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
       <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
     </nav>
-    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
+    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button" class="hidden">League panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
   </div>
 </header>
 
@@ -208,6 +208,16 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
     <div class="detail hidden" id="detail"></div>
     <div id="lgrid"></div>
   </section>
+<section id="lpanel" class="hidden">
+    <h1>League panel</h1>
+    <p class="sub">Manage the leagues you've been given.</p>
+    <div class="card"><h3>League</h3><select id="lp-sel" class="sel"></select></div>
+    <div class="card"><h3>Details</h3>
+      <div class="row"><input id="lp-comps" type="number" min="0" placeholder="Competitions"><input id="lp-season" type="number" min="1" placeholder="Season"><input id="lp-prize" type="number" min="0" placeholder="Prize"></div>
+      <input id="lp-desc" class="wide" placeholder="Description" maxlength="120">
+      <textarea id="lp-teams" class="wide" rows="6" placeholder="Teams, one per line: Name, won, lost"></textarea>
+      <div class="row"><button class="mini" id="lp-save">Save changes</button></div></div>
+  </section>
 <section id="account" class="hidden">
     <h1>My account</h1>
     <p class="sub">Your profile and what you own.</p>
@@ -230,6 +240,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
       <textarea id="l-teams" class="wide" rows="4" placeholder="Teams, one per line. Optional: Name, won, lost"></textarea>
       <div class="row"><button class="mini" id="l-add">Add league</button></div></div>
     <div class="card"><h3>Leagues</h3><div id="a-leagues"></div></div>
+    <div class="card"><h3>League panels</h3><p>Give someone a panel to edit one league.</p><div class="row"><select id="lm-league" class="sel"></select><input id="lm-user" class="grow" placeholder="Username" maxlength="20" autocomplete="off"><button class="mini" id="lm-give">Give panel</button></div><div id="lm-list"></div></div>
     <div class="card"><h3>Accounts on this device</h3><div id="a-accts"></div></div>
     <div class="card"><h3>Reset</h3><p>Sets the balance back to 0 and clears owned items.</p><div class="row"><button class="mini" id="a-reset">Reset store data</button></div></div>
   </section>
@@ -296,10 +307,11 @@ $("lg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("lg-search").addEventListener("input",e=>{lgQ=e.target.value;renderLeagues()});
 
 function show(tab){
- for(const k of ["signup","store","leagues","admin","account"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
+ for(const k of ["signup","store","leagues","admin","account","lpanel"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
  if(tab==="leagues")renderLeagues();
  if(tab==="admin")renderAdmin();
  if(tab==="account")renderAccount();
+ if(tab==="lpanel")renderLP();
 }
 let user=null;
 try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
@@ -339,6 +351,25 @@ $("mbtn").onclick=e=>{e.stopPropagation();const h=$("mpop").classList.toggle("hi
 addEventListener("click",()=>{$("mpop").classList.add("hidden");$("mbtn").setAttribute("aria-expanded","false")});
 $("m-acct").onclick=()=>{location.hash="account"};
 $("m-out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
+const ku=()=>user?user.toLowerCase():"";
+const managed=()=>isAdmin()?LEAGUES:LEAGUES.filter(l=>(l.mgrs||[]).includes(ku()));
+$("m-lp").onclick=()=>{location.hash="lpanel"};
+function renderLM(){const s=$("lm-league"),v=s.value;s.innerHTML=LEAGUES.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v)s.value=v;
+ const rows=[];LEAGUES.forEach(l=>(l.mgrs||[]).forEach(m=>rows.push(`<div class="row" style="margin:6px 0"><span class="grow">${esc(m)}</span><span>${esc(l.name)}</span><button class="mini" data-lm="${esc(l.id)}" data-u="${esc(m)}">Remove</button></div>`)));
+ $("lm-list").innerHTML=rows.join("")||"<p>No panels given yet.</p>"}
+$("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$("lm-league").value),raw=$("lm-user").value.trim(),u=raw.toLowerCase();
+ if(!l){toast("Add a league first");return}
+ if(!accts()[u]){toast("No account named "+raw+" on this device");return}
+ l.mgrs=l.mgrs||[];if(l.mgrs.includes(u)){toast("They already have it");return}
+ l.mgrs.push(u);saveList("cm-leagues",LEAGUES);$("lm-user").value="";renderLM();toast("Gave "+accts()[u].u+" a panel for "+l.name)};
+$("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
+function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-comps").value=l.comps||"";$("lp-season").value=l.season||"";$("lp-prize").value=l.prize||"";$("lp-desc").value=l.desc||"";$("lp-teams").value=(l.teams||[]).map(t=>t.join(", ")).join("\n")}
+function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
+$("lp-sel").onchange=fillLP;
+$("lp-save").onclick=()=>{const l=managed().find(x=>x.id===$("lp-sel").value);if(!l)return;
+ l.comps=parseInt($("lp-comps").value,10)||0;l.season=parseInt($("lp-season").value,10)||1;l.prize=parseInt($("lp-prize").value,10)||0;l.desc=$("lp-desc").value.trim();
+ l.teams=$("lp-teams").value.split("\n").map(x=>x.split(",").map(y=>y.trim())).filter(a=>a[0]).map(a=>[a[0],parseInt(a[1],10)||0,parseInt(a[2],10)||0]);
+ saveList("cm-leagues",LEAGUES);toast("League saved")};
 $("acc-pos").onchange=e=>{const A=accts(),k=curKey;if(!k||!A[k])return;A[k].pos=e.target.value;try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}toast(e.target.value?"Position set to "+e.target.value:"Position cleared")};
 function renderAccount(){const a=accts()[curKey]||{};$("acc-name").textContent=user||"";const av=$("acc-av");av.textContent=(user||"?").slice(0,2).toUpperCase();if(a.av&&a.id){const im=new Image();im.alt="";im.draggable=false;im.onload=()=>{av.textContent="";av.appendChild(im)};im.src="https://cdn.discordapp.com/avatars/"+a.id+"/"+a.av+".png?size=128"}$("acc-pos").value=a.pos||"";$("acc-id").textContent=a.id?"Discord ID: "+a.id:"";$("acc-bal").innerHTML=crown()+fmt(S.crowns)+" prisms";const o=ITEMS.filter(i=>S.owned.includes(i.id));$("acc-items").innerHTML=o.length?o.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span></div>`).join(""):"<p>You don't own anything yet.</p>"}
 $("t-store").onclick=()=>{location.hash="store"};
@@ -349,6 +380,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function renderAdmin(){
  $("a-prices").innerHTML=ITEMS.length?ITEMS.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span><input type="number" min="0" value="${i.price}"><button class="mini" data-save="${i.id}">Save</button><button class="mini" data-rm="${i.id}">Delete</button></div>`).join(""):"<p>No items yet.</p>";
  $("a-leagues").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(l.name)}</span><span>${esc(l.tier||"Unranked")}</span><button class="mini" data-rml="${l.id}">Delete</button></div>`).join(""):"<p>No leagues yet.</p>";
+ renderLM();
  const A=accts(),ks=Object.keys(A);
  $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span><span>${fmt((bals()[k]||{crowns:0}).crowns)} prisms</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
 }
@@ -389,16 +421,18 @@ $("g-send").onclick=()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k
 $("t-admin").onclick=()=>{location.hash="admin"};
 const route=()=>{
  let h=location.hash.replace("#","");
- if(!["store","leagues","signup","admin","account"].includes(h))h=user?"store":"signup";
- if(!user&&(h==="store"||h==="admin"||h==="account"))h="signup";
+ if(!["store","leagues","signup","admin","account","lpanel"].includes(h))h=user?"store":"signup";
+ if(!user&&(h==="store"||h==="admin"||h==="account"||h==="lpanel"))h="signup";
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
+ if(h==="lpanel"&&!managed().length)h="store";
  document.body.classList.toggle("out",!user);
  document.body.classList.remove("boot");
  const ck=user?user.toLowerCase():null;
  if(ck!==curKey){loadS();renderBal();renderStore()}
  $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
+ $("m-lp").classList.toggle("hidden",!managed().length);
  $("l-back").classList.toggle("hidden",!!user);
  show(h);
 };
