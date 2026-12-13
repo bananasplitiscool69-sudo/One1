@@ -186,6 +186,13 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
 .mini:disabled:hover{background:transparent;color:#fff}
 #detail:not(.hidden){position:fixed;inset:0;z-index:15;margin:0;border:0;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 32px);background:radial-gradient(130% 70% at 50% 0%,#3a2480 0%,#17102f 55%,#0d0919 100%)}
 #detail h2{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;color:#fff}
+.tkc{border:1px solid #ffffff1f;border-radius:12px;padding:12px;margin:10px 0;background:#ffffff0a}
+.tkh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tkh small{color:var(--muted)}
+.tkc .tkr{margin:6px 0;color:#fff}
+.tkc .tkm{margin:4px 0;color:var(--muted);font-size:.9rem}
+.tkc .tkm.own b{color:#a994ff}
+#tk-reason{resize:vertical}
 </style>
 </head>
 <body class="sg boot">
@@ -253,7 +260,8 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
       <div class="row"><input id="lp-season" type="number" min="1" placeholder="Season"></div>
       <input id="lp-desc" class="wide" placeholder="Description" maxlength="120">
       <div class="row"><button class="mini" id="lp-save">Save changes</button></div></div>
-    <div class="card"><h3>Teams &amp; managers</h3><p>Add a team, then give it a manager. Their team shows on their profile.</p><div class="row"><input id="tm-name" class="grow" placeholder="Team name" maxlength="30"><input id="tm-mgr" class="grow" placeholder="Manager username (optional)" maxlength="20" autocomplete="off"><button class="mini" id="tm-add">Add team</button></div><div id="tm-list"></div></div></div>
+    <div class="card"><h3>Teams &amp; managers</h3><p>Add a team, then give it a manager. Their team shows on their profile.</p><div class="row"><input id="tm-name" class="grow" placeholder="Team name" maxlength="30"><input id="tm-mgr" class="grow" placeholder="Manager username (optional)" maxlength="20" autocomplete="off"><button class="mini" id="tm-add">Add team</button></div><div id="tm-list"></div></div>
+    <div class="card"><h3>Open tickets</h3><div id="lp-tickets"></div></div></div>
   </section>
 <section id="account" class="hidden">
     <h1>My account</h1>
@@ -287,7 +295,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
 
 <script>
 const load=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
-const ITEMS=load("cm-items"),LEAGUES=load("cm-leagues");
+const ITEMS=load("cm-items"),LEAGUES=load("cm-leagues"),TICKETS=load("cm-tickets"),TMSGS=load("cm-tmsgs");
 const saveList=(k,a)=>{try{localStorage.setItem(k,JSON.stringify(a));if(typeof pushList==="function")pushList(k,a);return true}catch(e){return false}};
 let S={crowns:0,owned:[]};
 const bals=()=>{try{return JSON.parse(localStorage.getItem("cm-bal")||"{}")}catch(e){return{}}};
@@ -333,13 +341,13 @@ function renderLeagues(){
  const d=$("detail"),l=LEAGUES.find(x=>x.id===sel);
  if(!l){d.classList.add("hidden");return}
  d.classList.remove("hidden");
- d.innerHTML=`<button class="mini" data-close="1" style="margin-bottom:12px">← Back to leagues</button>${l.banner?`<div class="lc-ban" style="border-radius:12px;height:160px;margin-bottom:12px;background-image:url('${l.banner}')"></div>`:""}<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 4px">Season ${l.season||1}${l.tier&&l.tier!=="Unranked"?" · Tier "+esc(l.tier):""}</p><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p>${l.prize?`<div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>`:""}`;
+ d.innerHTML=`<button class="mini" data-close="1" style="margin-bottom:12px">← Back to leagues</button>${l.banner?`<div class="lc-ban" style="border-radius:12px;height:160px;margin-bottom:12px;background-image:url('${l.banner}')"></div>`:""}<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 4px">Season ${l.season||1}${l.tier&&l.tier!=="Unranked"?" · Tier "+esc(l.tier):""}</p><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p>${l.prize?`<div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>`:""}${tkBlock(l)}`;
 }
 $("lgrid").addEventListener("click",e=>{
  const b=e.target.closest(".lc");if(!b)return;
  sel=sel===b.dataset.id?null:b.dataset.id;renderLeagues();
 });
-$("detail").addEventListener("click",e=>{if(e.target.closest("[data-close]")){sel=null;renderLeagues()}});
+$("detail").addEventListener("click",e=>{if(e.target.closest("[data-close]")){sel=null;tkOpen=false;tkDraft="";renderLeagues()}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&sel){sel=null;renderLeagues()}});
 $("lg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lgTier=b.dataset.t;renderLeagues()});
 $("lg-search").addEventListener("input",e=>{lgQ=e.target.value;renderLeagues()});
@@ -408,7 +416,7 @@ $("lm-give").onclick=async()=>{if(!isAdmin())return;const l0=LEAGUES.find(x=>x.i
  l.mgrs=l.mgrs||[];if(l.mgrs.includes(u)){toast("They already have it");return}
  l.mgrs.push(u);saveList("cm-leagues",LEAGUES);notify(u,"panel","You were given a league panel for "+l.name);$("lm-user").value="";renderLM();toast("Gave "+nm+" a panel for "+l.name)};
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
-function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM()}
+function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM();renderLPT()}
 function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
 const NOTIFS=load("cm-notifs");
 const saveN=()=>saveList("cm-notifs",NOTIFS);
@@ -432,7 +440,7 @@ function respond(id,yes){const n=NOTIFS.find(x=>x.id===id);if(!n||n.status!=="pe
  else if(yes){t[4]=t[4]||[];t[4].push(ku());saveList("cm-leagues",LEAGUES);n.status="accepted";notify(n.offer.from,"offer-reply",me+" accepted your offer to join "+t[0]);toast("You joined "+t[0])}
  else{n.status="declined";notify(n.offer.from,"offer-reply",me+" declined your offer to join "+t[0]);toast("Offer declined")}
  saveN();updBell();renderBell();if(!$("account").classList.contains("hidden"))renderAccount()}
-function updMenu(){$("m-lp").classList.toggle("hidden",!user||!managed().length);$("m-mp").classList.toggle("hidden",!user||!myTeams().length)}
+function updMenu(){const tn=user?managed().reduce((a,l)=>a+TICKETS.filter(t=>t.lid===l.id&&t.status==="open").length,0):0;$("m-lp").textContent="League panel"+(tn?" ("+tn+")":"");$("m-lp").classList.toggle("hidden",!user||!managed().length);$("m-mp").classList.toggle("hidden",!user||!myTeams().length)}
 const myTeams=()=>{const r=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{if(t[3]&&String(t[3]).toLowerCase()===ku())r.push({l,t})}));return r};
 function curTeam(){const v=$("mp-sel").value,k=v.indexOf("|"),l=LEAGUES.find(x=>x.id===v.slice(0,k)),t=l&&(l.teams||[]).find(x=>x[0]===v.slice(k+1));return l&&t?{l,t}:null}
 function avHTML(a,u){const ini=esc(((a&&a.u)||u).slice(0,2).toUpperCase());return a&&a.av&&a.id?`<span class="av"><img src="https://cdn.discordapp.com/avatars/${esc(a.id)}/${esc(a.av)}.png?size=64" alt="" draggable="false" data-i="${ini}"></span>`:`<span class="av">${ini}</span>`}
@@ -540,12 +548,41 @@ const route=()=>{
  show(h);
 };
 addEventListener("hashchange",route);
+let tkOpen=false,tkDraft="",tkReply={};
+const nid=p=>p+Date.now()+Math.random().toString(36).slice(2,6);
+const isOwner=l=>isAdmin()||(l.mgrs||[]).includes(ku());
+function tkCard(t){const l=LEAGUES.find(x=>x.id===t.lid),ms=TMSGS.filter(m=>m.tid===t.id).sort((a,b)=>a.ts-b.ts);
+ return '<div class="tkc"><div class="tkh"><b>'+esc(t.name)+'</b><small>'+esc(l?l.name:"")+' · '+ago(t.ts)+'</small></div><p class="tkr">'+esc(t.reason)+'</p>'+ms.map(m=>'<p class="tkm'+(m.owner?" own":"")+'"><b>'+esc(m.name)+(m.owner?" (owner)":"")+':</b> '+esc(m.text)+'</p>').join("")+'<div class="row"><input class="grow tk-rep" data-tid="'+esc(t.id)+'" placeholder="Write a reply..." maxlength="300" value="'+esc(tkReply[t.id]||"")+'"><button class="mini" data-tksend="'+esc(t.id)+'">Send</button><button class="mini" data-tkclose="'+esc(t.id)+'">Close ticket</button></div></div>'}
+function tkBlock(l){const mine=TICKETS.filter(t=>t.lid===l.id&&t.by===ku()&&t.status==="open").sort((a,b)=>b.ts-a.ts);
+ const form=!user?'<p class="sub" style="margin:0">Sign in to create a ticket.</p>':(tkOpen?'<textarea id="tk-reason" class="wide" rows="4" maxlength="500" placeholder="Type your reason for speaking to the owners...">'+esc(tkDraft)+'</textarea><div class="row" style="margin-top:8px"><button class="mini" data-tksubmit="1">Send to owners</button><button class="mini" data-tkcancel="1">Cancel</button></div>':'<button class="mini" data-tknew="1">Create ticket</button>');
+ return '<h3 style="margin:18px 0 8px;font-weight:800">Speak to the owners</h3>'+form+(mine.length?'<h3 style="margin:18px 0 0;font-weight:800">Your open tickets</h3>'+mine.map(tkCard).join(""):"")}
+function renderLPT(){const l=curLP(),box=$("lp-tickets");if(!box)return;
+ const L=l?TICKETS.filter(t=>t.lid===l.id&&t.status==="open").sort((a,b)=>b.ts-a.ts):[];
+ box.innerHTML=L.length?L.map(tkCard).join(""):"<p>No open tickets.</p>"}
+function tkRender(){if(sel)renderLeagues();if(!$("lpanel").classList.contains("hidden"))renderLPT();updMenu()}
+function tkAct(e){const d=e.target.dataset;
+ if(d.tknew){tkOpen=true;renderLeagues();const r=$("tk-reason");if(r)r.focus();return}
+ if(d.tkcancel){tkOpen=false;tkDraft="";renderLeagues();return}
+ if(d.tksubmit){const l=LEAGUES.find(x=>x.id===sel),r=$("tk-reason"),txt=r?r.value.trim():"";if(!l||!user)return;
+  if(txt.length<3){toast("Type a reason first");return}
+  if(TICKETS.filter(t=>t.lid===l.id&&t.by===ku()&&t.status==="open").length>=3){toast("You already have 3 open tickets here");return}
+  TICKETS.push({id:nid("t"),lid:l.id,by:ku(),name:(accts()[ku()]||{u:user}).u,reason:txt,status:"open",ts:Date.now()});
+  if(!saveList("cm-tickets",TICKETS)){TICKETS.pop();toast("Couldn't save the ticket");return}
+  tkOpen=false;tkDraft="";tkRender();toast("Ticket sent to the owners");return}
+ if(d.tksend){const t=TICKETS.find(x=>x.id===d.tksend);if(!t||!user)return;const inp=e.target.closest(".row").querySelector(".tk-rep"),txt=inp.value.trim();if(!txt)return;
+  const l=LEAGUES.find(x=>x.id===t.lid);TMSGS.push({id:nid("m"),tid:t.id,by:ku(),name:(accts()[ku()]||{u:user}).u,text:txt,owner:!!l&&isOwner(l),ts:Date.now()});
+  saveList("cm-tmsgs",TMSGS);delete tkReply[t.id];tkRender();return}
+ if(d.tkclose){const t=TICKETS.find(x=>x.id===d.tkclose),l=t&&LEAGUES.find(x=>x.id===t.lid);if(!t||!(t.by===ku()||(l&&isOwner(l))))return;
+  t.status="closed";saveList("cm-tickets",TICKETS);tkRender();toast("Ticket closed")}}
+$("detail").addEventListener("click",tkAct);
+$("lp-tickets").addEventListener("click",tkAct);
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="tk-reason")tkDraft=t.value;else if(t.classList&&t.classList.contains("tk-rep"))tkReply[t.dataset.tid]=t.value});
 const SB="https://uzgriklyaelsxgimumii.supabase.co/rest/v1/",KEY="sb_publishable_H16OJ0ykfJkaig7sy8rEJQ_tqQG3TY6";
 const sb=async(p,o)=>{o=o||{};const r=await fetch(SB+p,{method:o.method||"GET",body:o.body,headers:Object.assign({apikey:KEY,"Content-Type":"application/json"},o.headers)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null};
 const UP={Prefer:"resolution=merge-duplicates,return=minimal"};
 const cj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}):x);
 const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
-const KIND={"cm-items":["item",ITEMS],"cm-leagues":["league",LEAGUES]},last={item:{},league:{}},rd={item:false,league:false},mig={};
+const KIND={"cm-items":["item",ITEMS],"cm-leagues":["league",LEAGUES],"cm-tickets":["ticket",TICKETS],"cm-tmsgs":["tmsg",TMSGS]},last={item:{},league:{},ticket:{},tmsg:{}},rd={item:false,league:false,ticket:false,tmsg:false},mig={};
 let balOK=null,pend=0,pbRun=false,accInit=false,ALLBAL={};
 const typing=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 async function realAcct(k){const r=await sb("accts?k=eq."+encodeURIComponent(k)+"&select=u");return r&&r[0]?r[0].u:null}
@@ -585,3 +622,4 @@ renderBal();renderStore();finishLogin().then(()=>{route();refresh()});setInterva
 </script>
 </body>
 </html>
+
