@@ -262,7 +262,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
   </section>
 <section id="admin" class="hidden">
     <h1>Admin</h1>
-    <p class="sub">Changes here apply on this device only.</p>
+    <p class="sub">Changes here are saved online for everyone.</p>
     <div class="card"><h3>Your prisms</h3><div class="row"><input id="a-amt" type="number" min="0" value="500"><button class="mini" id="a-add">Add</button><button class="mini" id="a-set">Set balance</button></div></div>
     <div class="card"><h3>Give prisms</h3><div class="row"><input id="g-user" class="grow" placeholder="Username" maxlength="20" autocomplete="off"><input id="g-amt" type="number" min="1" value="100"><button class="mini" id="g-send">Give</button></div></div>
     <div class="card"><h3>Add item</h3><div class="row"><input id="n-name" class="grow" placeholder="Item name" maxlength="40"><input id="n-price" type="number" min="0" placeholder="Price"></div><input id="n-pic" type="file" accept="image/*"><img id="n-prev" class="pic hidden" alt=""><div class="row"><button class="mini" id="n-add">Add item</button></div></div>
@@ -277,7 +277,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
       <div class="row"><button class="mini" id="l-add">Add league</button></div></div>
     <div class="card"><h3>Leagues</h3><div id="a-leagues"></div></div>
     <div class="card"><h3>League panels</h3><p>Give someone a panel to edit one league.</p><div class="row"><select id="lm-league" class="sel"></select><input id="lm-user" class="grow" placeholder="Username" maxlength="20" autocomplete="off"><button class="mini" id="lm-give">Give panel</button></div><div id="lm-list"></div></div>
-    <div class="card"><h3>Accounts on this device</h3><div id="a-accts"></div></div>
+    <div class="card"><h3>Signed-in accounts</h3><div id="a-accts"></div></div>
     <div class="card"><h3>Reset</h3><p>Sets the balance back to 0 and clears owned items.</p><div class="row"><button class="mini" id="a-reset">Reset store data</button></div></div>
   </section>
 </main>
@@ -286,12 +286,13 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
 <script>
 const load=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
 const ITEMS=load("cm-items"),LEAGUES=load("cm-leagues");
-const saveList=(k,a)=>{try{localStorage.setItem(k,JSON.stringify(a));return true}catch(e){return false}};
+const saveList=(k,a)=>{try{localStorage.setItem(k,JSON.stringify(a));if(typeof pushList==="function")pushList(k,a);return true}catch(e){return false}};
 let S={crowns:0,owned:[]};
 const bals=()=>{try{return JSON.parse(localStorage.getItem("cm-bal")||"{}")}catch(e){return{}}};
 let curKey=null;
 function loadS(){curKey=user?user.toLowerCase():null;S=Object.assign({crowns:0,owned:[]},curKey?bals()[curKey]:null)}
-const save=()=>{if(!curKey)return;try{const B=bals();B[curKey]={crowns:S.crowns,owned:S.owned};localStorage.setItem("cm-bal",JSON.stringify(B))}catch(e){}};
+const saveLocal=()=>{if(!curKey)return;try{const B=bals();B[curKey]={crowns:S.crowns,owned:S.owned};localStorage.setItem("cm-bal",JSON.stringify(B))}catch(e){}};
+const save=()=>{saveLocal();pushBal()};
 const $=id=>document.getElementById(id);
 const crown=cls=>`<svg class="${cls||""}" aria-hidden="true"><use href="#crown"/></svg>`;
 const fmt=n=>n.toLocaleString("en-US");
@@ -306,8 +307,9 @@ function renderStore(){
   <div class="price">${crown()}${fmt(i.price)}</div>
   <button class="buy ${own?"owned":""}" data-id="${esc(i.id)}" ${own||poor?"disabled":""}>${own?"Owned":poor?"Not enough prisms":"Buy"}</button></div>`}).join(""):"<p class=\"sub\">Nothing in the shop yet.</p>";
 }
-$("items").addEventListener("click",e=>{
+$("items").addEventListener("click",async e=>{
  const b=e.target.closest(".buy");if(!b)return;
+ await pullBal();
  const it=ITEMS.find(i=>i.id===b.dataset.id);
  if(!it||S.owned.includes(it.id)||S.crowns<it.price)return;
  S.crowns-=it.price;S.owned.push(it.id);save();renderBal();renderStore();toast("Bought "+it.name);
@@ -376,6 +378,7 @@ async function finishLogin(){
   user=d.username;
   const A=accts();A[user.toLowerCase()]=Object.assign(A[user.toLowerCase()]||{},{u:user,id:d.id,av:d.avatar||""});
   try{localStorage.setItem("cm-accts",JSON.stringify(A));localStorage.setItem("cm-dsession",user)}catch(e){}
+  try{await sb("accts?on_conflict=k",{method:"POST",headers:UP,body:JSON.stringify({k:user.toLowerCase(),u:user,id:d.id,av:d.avatar||""})})}catch(e){}
   ok=true;
  }catch(e){}
  try{sessionStorage.removeItem("cm-nonce")}catch(e){}
@@ -395,11 +398,14 @@ $("m-mp").onclick=()=>{location.hash="mpanel"};
 function renderLM(){const s=$("lm-league"),v=s.value;s.innerHTML=LEAGUES.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v)s.value=v;
  const rows=[];LEAGUES.forEach(l=>(l.mgrs||[]).forEach(m=>rows.push(`<div class="row" style="margin:6px 0"><span class="grow">${esc(m)}</span><span>${esc(l.name)}</span><button class="mini" data-lm="${esc(l.id)}" data-u="${esc(m)}">Remove</button></div>`)));
  $("lm-list").innerHTML=rows.join("")||"<p>No panels given yet.</p>"}
-$("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$("lm-league").value),raw=$("lm-user").value.trim(),u=raw.toLowerCase();
- if(!l){toast("Add a league first");return}
+$("lm-give").onclick=async()=>{if(!isAdmin())return;const l0=LEAGUES.find(x=>x.id===$("lm-league").value),raw=$("lm-user").value.trim(),u=raw.toLowerCase();
+ if(!l0){toast("Add a league first");return}
  if(!u){toast("Enter a username");return}
+ let nm;try{nm=await realAcct(u)}catch(e){toast("Couldn't reach the server");return}
+ if(!nm){toast("No signed-in account named "+raw);return}
+ const l=LEAGUES.find(x=>x.id===l0.id);if(!l)return;
  l.mgrs=l.mgrs||[];if(l.mgrs.includes(u)){toast("They already have it");return}
- l.mgrs.push(u);saveList("cm-leagues",LEAGUES);notify(u,"panel","You were given a league panel for "+l.name);$("lm-user").value="";renderLM();toast("Gave "+((accts()[u]||{}).u||raw)+" a panel for "+l.name)};
+ l.mgrs.push(u);saveList("cm-leagues",LEAGUES);notify(u,"panel","You were given a league panel for "+l.name);$("lm-user").value="";renderLM();toast("Gave "+nm+" a panel for "+l.name)};
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
 function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM()}
 function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
@@ -462,7 +468,7 @@ $("lp-save").onclick=()=>{const l=managed().find(x=>x.id===$("lp-sel").value);if
  l.season=parseInt($("lp-season").value,10)||1;l.desc=$("lp-desc").value.trim();
  
  saveList("cm-leagues",LEAGUES);toast("League saved")};
-$("acc-pos").onchange=e=>{const A=accts(),k=curKey;if(!k||!A[k])return;A[k].pos=e.target.value;try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}toast(e.target.value?"Position set to "+e.target.value:"Position cleared")};
+$("acc-pos").onchange=e=>{const A=accts(),k=curKey;if(!k||!A[k])return;A[k].pos=e.target.value;try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}sb("accts?k=eq."+encodeURIComponent(k),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({pos:e.target.value})}).catch(()=>{});toast(e.target.value?"Position set to "+e.target.value:"Position cleared")};
 function renderTeam(){const mine=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{const m=t[3]&&String(t[3]).toLowerCase()===ku(),p=(t[4]||[]).includes(ku());if(m||p)mine.push({l,t,m})}));
  $("acc-team").innerHTML=mine.length?mine.map(({l,t,m})=>`<div class="row" style="margin:6px 0"><span class="grow"><b>${esc(t[0])}</b><br><span style="color:var(--muted)">${m?"Manager":"Player"} · ${esc(l.name)}${l.tier&&l.tier!=="Unranked"?" · Tier "+esc(l.tier):""} · ${t[1]||0}W ${t[2]||0}L</span></span></div>`).join(""):"<p>You're not on a team yet.</p>"}
 function renderAccount(){renderTeam();const a=accts()[curKey]||{};$("acc-name").textContent=user||"";const av=$("acc-av");av.textContent=(user||"?").slice(0,2).toUpperCase();if(a.av&&a.id){const im=new Image();im.alt="";im.draggable=false;im.onload=()=>{av.textContent="";av.appendChild(im)};im.src="https://cdn.discordapp.com/avatars/"+a.id+"/"+a.av+".png?size=128"}$("acc-pos").value=a.pos||"";$("acc-id").textContent=a.id?"Discord ID: "+a.id:"";$("acc-bal").innerHTML=crown()+fmt(S.crowns)+" prisms";const o=ITEMS.filter(i=>S.owned.includes(i.id));$("acc-items").innerHTML=o.length?o.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span></div>`).join(""):"<p>You don't own anything yet.</p>"}
@@ -476,7 +482,7 @@ function renderAdmin(){
  $("a-leagues").innerHTML=LEAGUES.length?LEAGUES.map(l=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(l.name)}</span><span>${esc(l.tier||"Unranked")}</span><button class="mini" data-rml="${l.id}">Delete</button></div>`).join(""):"<p>No leagues yet.</p>";
  renderLM();
  const A=accts(),ks=Object.keys(A);
- $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span><span>${fmt((bals()[k]||{crowns:0}).crowns)} prisms</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
+ $("a-accts").innerHTML=ks.length?ks.map(k=>`<div class="row" style="margin:6px 0"><span class="grow">${esc(A[k].u)}</span><span>${fmt((ALLBAL[k]||bals()[k]||{crowns:0}).crowns)} prisms</span>${k==="mizshy"?"":`<button class="mini" data-del="${esc(k)}">Delete</button>`}</div>`).join(""):"<p>No accounts yet.</p>";
 }
 $("a-add").onclick=()=>{if(!isAdmin())return;const n=parseInt($("a-amt").value,10);if(!(n>0))return;S.crowns+=n;save();renderBal();renderStore();toast("Added "+fmt(n)+" prisms")};
 $("a-set").onclick=()=>{if(!isAdmin())return;const n=parseInt($("a-amt").value,10);if(!(n>=0))return;S.crowns=n;save();renderBal();renderStore();toast("Balance set to "+fmt(n))};
@@ -502,16 +508,16 @@ $("l-add").onclick=()=>{if(!isAdmin())return;const name=$("l-name").value.trim()
  if(!saveList("cm-leagues",LEAGUES)){LEAGUES.pop();toast("Not enough storage. Try smaller pictures.");return}
  ["l-name","l-season","l-desc","l-teams","l-ban","l-logo"].forEach(id=>$(id).value="");
  banData="";logoData="";$("l-banprev").classList.add("hidden");$("l-logoprev").classList.add("hidden");$("l-tier").value="Unranked";renderAdmin();toast("League added")};
-$("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}const B=bals();delete B[k];try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}renderAdmin();toast("Account deleted")});
+$("a-accts").addEventListener("click",e=>{const k=e.target.dataset.del;if(!k||!isAdmin()||k==="mizshy")return;const A=accts();delete A[k];try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}const B=bals();delete B[k];try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}sb("accts?k=eq."+encodeURIComponent(k),{method:"DELETE"}).catch(()=>{});sb("bal?k=eq."+encodeURIComponent(k),{method:"DELETE"}).catch(()=>{});renderAdmin();toast("Account deleted")});
 let rc=false;
 $("a-reset").onclick=()=>{if(!isAdmin())return;const b=$("a-reset");if(!rc){rc=true;b.textContent="Click again to confirm";setTimeout(()=>{rc=false;b.textContent="Reset store data"},3000);return}rc=false;b.textContent="Reset store data";S.crowns=0;S.owned=[];save();renderBal();renderStore();toast("Store data reset")};
-$("g-send").onclick=()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k=u.toLowerCase(),n=parseInt($("g-amt").value,10),A=accts();
+$("g-send").onclick=async()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k=u.toLowerCase(),n=parseInt($("g-amt").value,10);
  if(!u){toast("Enter a username");return}
  if(!(n>0)){toast("Enter an amount above 0");return}
- const B=bals(),r=B[k]||{crowns:0,owned:[]};r.crowns+=n;B[k]=r;
- try{localStorage.setItem("cm-bal",JSON.stringify(B))}catch(x){}
- if(k===curKey){S.crowns=r.crowns;renderBal();renderStore()}
- $("g-user").value="";renderAdmin();toast("Gave "+fmt(n)+" prisms to "+(A[k]||{u}).u)};
+ try{const nm=await realAcct(k);if(!nm){toast("No signed-in account named "+u);return}
+  await sb("rpc/add_crowns",{method:"POST",body:JSON.stringify({p_k:k,p_n:n})});
+  if(k===curKey)await pullBal();
+  $("g-user").value="";renderAdmin();toast("Gave "+fmt(n)+" prisms to "+nm)}catch(e){toast("Couldn't reach the server")}};
 $("t-admin").onclick=()=>{location.hash="admin"};
 const route=()=>{
  let h=location.hash.replace("#","");
@@ -524,7 +530,7 @@ const route=()=>{
  document.body.classList.toggle("out",!user);
  document.body.classList.remove("boot");
  const ck=user?user.toLowerCase():null;
- if(ck!==curKey){loadS();renderBal();renderStore()}
+ if(ck!==curKey){loadS();renderBal();renderStore();balOK=null;pullBal()}
  $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
  updMenu();
@@ -533,7 +539,48 @@ const route=()=>{
  show(h);
 };
 addEventListener("hashchange",route);
-renderBal();renderStore();finishLogin().then(route);
+const SB="https://uzgriklyaelsxgimumii.supabase.co/rest/v1/",KEY="sb_publishable_H16OJ0ykfJkaig7sy8rEJQ_tqQG3TY6";
+const sb=async(p,o)=>{o=o||{};const r=await fetch(SB+p,{method:o.method||"GET",body:o.body,headers:Object.assign({apikey:KEY,"Content-Type":"application/json"},o.headers)});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null};
+const UP={Prefer:"resolution=merge-duplicates,return=minimal"};
+const cj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,i)=>(o[i]=x[i],o),{}):x);
+const byId=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
+const KIND={"cm-items":["item",ITEMS],"cm-leagues":["league",LEAGUES]},last={item:{},league:{}},rd={item:false,league:false},mig={};
+let balOK=null,pend=0,pbRun=false,accInit=false,ALLBAL={};
+const typing=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+async function realAcct(k){const r=await sb("accts?k=eq."+encodeURIComponent(k)+"&select=u");return r&&r[0]?r[0].u:null}
+function pushList(k,a){const K=KIND[k];if(!K||!rd[K[0]])return;const kind=K[0],L=last[kind],ids=new Set(a.map(x=>x.id)),up=[];
+ a.forEach(x=>{const j=cj(x);if(L[x.id]!==j){L[x.id]=j;up.push({kind,id:x.id,j:x})}});
+ if(up.length){pend++;sb("docs?on_conflict=kind,id",{method:"POST",headers:UP,body:JSON.stringify(up)}).catch(()=>toast("Couldn't save online")).finally(()=>pend--)}
+ Object.keys(L).forEach(id=>{if(!ids.has(id)){delete L[id];pend++;sb("docs?kind=eq."+kind+"&id=eq."+encodeURIComponent(id),{method:"DELETE"}).catch(()=>{}).finally(()=>pend--)}})}
+async function pullDocs(){let ch=false;
+ for(const k of Object.keys(KIND)){const kind=KIND[k][0],arr=KIND[k][1],data=(await sb("docs?kind=eq."+kind+"&select=id,j")).map(r=>r.j).sort(byId);
+  if(!data.length&&arr.length){if(isAdmin()&&!mig[kind]){mig[kind]=1;rd[kind]=true;pushList(k,arr)}continue}
+  rd[kind]=true;const L=last[kind];
+  if(cj(data)===cj([...arr].sort(byId))){if(!Object.keys(L).length)data.forEach(x=>L[x.id]=cj(x));continue}
+  if(typing()||pend)continue;
+  Object.keys(L).forEach(i=>delete L[i]);data.forEach(x=>L[x.id]=cj(x));
+  arr.splice(0,arr.length,...data);try{localStorage.setItem(k,JSON.stringify(arr))}catch(e){}ch=true}
+ return ch}
+async function pullAcc(){const rows=await sb("accts?select=k,u,id,av,pos"),have=new Set(rows.map(r=>r.k)),L=accts();
+ const miss=accInit?[]:Object.keys(L).filter(k=>!have.has(k)).map(k=>({k,u:L[k].u,id:L[k].id||"",av:L[k].av||"",pos:L[k].pos||""}));
+ if(miss.length)await sb("accts?on_conflict=k",{method:"POST",headers:UP,body:JSON.stringify(miss)});
+ accInit=true;const A={};rows.forEach(r=>A[r.k]={u:r.u,id:r.id,av:r.av,pos:r.pos||""});miss.forEach(m=>A[m.k]=L[m.k]);
+ if(cj(A)!==cj(L)){try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(e){}return true}return false}
+function pushBal(){if(!curKey||balOK!==curKey)return;pend++;sb("bal?on_conflict=k",{method:"POST",headers:UP,body:JSON.stringify({k:curKey,crowns:S.crowns,owned:S.owned,seen:true})}).catch(()=>{}).finally(()=>pend--)}
+async function pullBal(){if(!curKey||pbRun||pend)return;pbRun=true;const k=curKey;
+ try{const r=(await sb("bal?k=eq."+encodeURIComponent(k)+"&select=crowns,owned,seen"))[0];if(k!==curKey||pend)return;
+  let ch=false;
+  if(!r){balOK=k;pushBal()}
+  else{const o=Array.isArray(r.owned)?r.owned:[];
+   if(r.seen===false){S.crowns=r.crowns+S.crowns;S.owned=[...new Set([...S.owned,...o])];balOK=k;saveLocal();pushBal();ch=true}
+   else if(r.crowns!==S.crowns||cj(o)!==cj(S.owned)){S.crowns=r.crowns;S.owned=o;saveLocal();ch=true}
+   balOK=k}
+  if(ch){renderBal();renderStore();if(!$("account").classList.contains("hidden"))renderAccount()}}
+ catch(e){}finally{pbRun=false}}
+async function refresh(){try{let ch=false;ch=(await pullDocs())||ch;ch=(await pullAcc())||ch;await pullBal();
+ if(isAdmin()){const m={};(await sb("bal?select=k,crowns")).forEach(r=>m[r.k]=r);if(cj(m)!==cj(ALLBAL)){ALLBAL=m;if(!$("admin").classList.contains("hidden")&&!typing())renderAdmin()}}
+ if(ch&&!typing())route()}catch(e){}}
+renderBal();renderStore();finishLogin().then(()=>{route();refresh()});setInterval(refresh,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 </script>
 </body>
 </html>
