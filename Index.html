@@ -184,6 +184,8 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{vis
 .nt small{display:block;color:var(--muted);margin-top:2px}
 .nt .row{margin-top:8px}
 .mini:disabled:hover{background:transparent;color:#fff}
+#detail:not(.hidden){position:fixed;inset:0;z-index:15;margin:0;border:0;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 32px);background:radial-gradient(130% 70% at 50% 0%,#3a2480 0%,#17102f 55%,#0d0919 100%)}
+#detail h2{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;color:#fff}
 </style>
 </head>
 <body class="sg boot">
@@ -332,19 +334,21 @@ function renderLeagues(){
  if(!l){d.classList.add("hidden");return}
  const rows=(l.teams||[]).map(t=>({n:t[0],w:t[1],l:t[2],p:t[1]*3})).sort((a,b)=>b.p-a.p);
  d.classList.remove("hidden");
- d.innerHTML=`<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p>${l.prize?`<div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>`:""}
+ d.innerHTML=`<button class="mini" data-close="1" style="margin-bottom:12px">← Back to leagues</button>${l.banner?`<div class="lc-ban" style="border-radius:12px;height:160px;margin-bottom:12px;background-image:url('${l.banner}')"></div>`:""}<h2>${esc(l.name)}</h2><p class="sub" style="margin:0 0 4px">Season ${l.season||1}${l.tier&&l.tier!=="Unranked"?" · Tier "+esc(l.tier):""}</p><p class="sub" style="margin:0 0 6px">${esc(l.desc||"")}</p>${l.prize?`<div class="price" style="margin:0">${crown()}${fmt(l.prize)} prize pool</div>`:""}
  <div class="wrap"><table><thead><tr><th>#</th><th>Team</th><th>Won</th><th>Lost</th><th>Points</th></tr></thead><tbody>
  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.p}</td></tr>`).join("")}</tbody></table></div>`;
 }
 $("lgrid").addEventListener("click",e=>{
  const b=e.target.closest(".lc");if(!b)return;
  sel=sel===b.dataset.id?null:b.dataset.id;renderLeagues();
- if(sel)$("detail").scrollIntoView({behavior:"smooth",block:"nearest"});
 });
+$("detail").addEventListener("click",e=>{if(e.target.closest("[data-close]")){sel=null;renderLeagues()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sel){sel=null;renderLeagues()}});
 $("lg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lgTier=b.dataset.t;renderLeagues()});
 $("lg-search").addEventListener("input",e=>{lgQ=e.target.value;renderLeagues()});
 
 function show(tab){
+ if(tab!=="leagues")sel=null;
  for(const k of ["signup","store","leagues","admin","account","lpanel","mpanel"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
  if(tab==="leagues")renderLeagues();
  if(tab==="admin")renderAdmin();
