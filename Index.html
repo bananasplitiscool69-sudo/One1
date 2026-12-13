@@ -73,7 +73,7 @@ body.out nav,body.out .bal,body.out #menu{display:none}
 #signup input{font:inherit;padding:10px 12px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:100%}
 #signup .swap{background:none;border:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px}
 #err{color:#b00020;min-height:1.2em;margin:0;font-size:.9rem}
-#admin .card,#account .card,#lpanel .card{margin-bottom:14px}
+#admin .card,#account .card,#lpanel .card,#mpanel .card{margin-bottom:14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row input{font:inherit;padding:8px 10px;border:2px solid #000;border-radius:10px;background:#fff;color:#000;width:110px}
 .row .grow{flex:1;min-width:120px}
@@ -146,8 +146,8 @@ body.sg{color-scheme:dark}
 body.sg button:focus-visible{outline-color:#a994ff}
 body.sg .toast{background:#1b1440;border:1px solid #7c5cff}
 body.sg .mini:hover{background:#7c5cff;border-color:#7c5cff;color:#fff}
-#store h1,#admin h1,#account h1,#lpanel h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
-#store .sub,#admin .sub,#account .sub,#lpanel .sub{margin:6px 0 16px;font-size:.9rem}
+#store h1,#admin h1,#account h1,#lpanel h1,#mpanel h1{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:2.4rem;line-height:1;margin:6px 0 0;color:#fff}
+#store .sub,#admin .sub,#account .sub,#lpanel .sub,#mpanel .sub{margin:6px 0 16px;font-size:.9rem}
 body.sg .card{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;color:#fff}
 body.sg #items .card{transition:border-color .15s}
 body.sg #items .card:hover{border-color:#7c5cff}
@@ -162,6 +162,15 @@ body.sg .row input::placeholder,body.sg .wide::placeholder{color:#8f87ad}
 body.sg .sel option{color:#000}
 body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
 .acc-av{margin:0 0 6px;width:64px;height:64px;font-size:1.3rem}
+.mlist{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid #ffffff1f;border-radius:12px;padding:4px}
+.mem{display:flex;align-items:center;gap:10px;padding:8px}
+.mem+.mem{border-top:1px solid #ffffff12}
+.mem .av{width:38px;height:38px;border-radius:50%;background:#1b1440;border:1px solid #7c5cff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;overflow:hidden;flex:none}
+.mem .av img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.mem .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mem .who small{display:block;color:var(--muted)}
+.mini:disabled{opacity:.5;cursor:not-allowed}
+.mini:disabled:hover{background:transparent;color:#fff}
 </style>
 </head>
 <body class="sg boot">
@@ -176,7 +185,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
       <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
       <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
     </nav>
-    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button">League panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
+    <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button">League panel</button><button id="m-mp" type="button">Manager panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
   </div>
 </header>
 
@@ -207,6 +216,16 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
     <div class="tabs" id="lg-tabs"></div>
     <div class="detail hidden" id="detail"></div>
     <div id="lgrid"></div>
+  </section>
+<section id="mpanel" class="hidden">
+    <h1>Manager panel</h1>
+    <p class="sub">Sign players to your team.</p>
+    <p class="sub hidden" id="mp-none">You aren't managing a team yet.</p>
+    <div id="mp-body">
+    <div class="card"><h3>Team</h3><select id="mp-sel" class="sel"></select><p id="mp-info"></p></div>
+    <div class="card"><h3>Roster</h3><div id="mp-roster"></div></div>
+    <div class="card"><h3>Sign players</h3><input id="mp-q" class="wide" type="search" placeholder="Search members..." autocomplete="off"><div id="mp-members" class="mlist"></div></div>
+    </div>
   </section>
 <section id="lpanel" class="hidden">
     <h1>League panel</h1>
@@ -310,11 +329,12 @@ $("lg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("lg-search").addEventListener("input",e=>{lgQ=e.target.value;renderLeagues()});
 
 function show(tab){
- for(const k of ["signup","store","leagues","admin","account","lpanel"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
+ for(const k of ["signup","store","leagues","admin","account","lpanel","mpanel"]){$(k).classList.toggle("hidden",k!==tab);const t=$("t-"+k);if(t)t.setAttribute("aria-selected",k===tab)}
  if(tab==="leagues")renderLeagues();
  if(tab==="admin")renderAdmin();
  if(tab==="account")renderAccount();
  if(tab==="lpanel")renderLP();
+ if(tab==="mpanel")renderMP();
 }
 let user=null;
 try{user=localStorage.getItem("cm-dsession");localStorage.removeItem("cm-session")}catch(e){}
@@ -357,6 +377,7 @@ $("m-out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}cat
 const ku=()=>user?user.toLowerCase():"";
 const managed=()=>isAdmin()?LEAGUES:LEAGUES.filter(l=>(l.mgrs||[]).includes(ku()));
 $("m-lp").onclick=()=>{location.hash="lpanel"};
+$("m-mp").onclick=()=>{location.hash="mpanel"};
 function renderLM(){const s=$("lm-league"),v=s.value;s.innerHTML=LEAGUES.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v)s.value=v;
  const rows=[];LEAGUES.forEach(l=>(l.mgrs||[]).forEach(m=>rows.push(`<div class="row" style="margin:6px 0"><span class="grow">${esc(m)}</span><span>${esc(l.name)}</span><button class="mini" data-lm="${esc(l.id)}" data-u="${esc(m)}">Remove</button></div>`)));
  $("lm-list").innerHTML=rows.join("")||"<p>No panels given yet.</p>"}
@@ -368,6 +389,27 @@ $("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$(
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
 function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM()}
 function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
+const myTeams=()=>{const r=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{if(t[3]&&String(t[3]).toLowerCase()===ku())r.push({l,t})}));return r};
+function curTeam(){const v=$("mp-sel").value,k=v.indexOf("|"),l=LEAGUES.find(x=>x.id===v.slice(0,k)),t=l&&(l.teams||[]).find(x=>x[0]===v.slice(k+1));return l&&t?{l,t}:null}
+function avHTML(a,u){const ini=esc(((a&&a.u)||u).slice(0,2).toUpperCase());return a&&a.av&&a.id?`<span class="av"><img src="https://cdn.discordapp.com/avatars/${esc(a.id)}/${esc(a.av)}.png?size=64" alt="" draggable="false" data-i="${ini}"></span>`:`<span class="av">${ini}</span>`}
+addEventListener("error",e=>{const i=e.target;if(i&&i.tagName==="IMG"&&i.parentElement&&i.parentElement.classList.contains("av"))i.parentElement.textContent=i.dataset.i||""},true);
+function renderMP(){const m=myTeams(),s=$("mp-sel"),v=s.value;$("mp-none").classList.toggle("hidden",!!m.length);$("mp-body").classList.toggle("hidden",!m.length);
+ s.innerHTML=m.map(({l,t})=>`<option value="${esc(l.id+"|"+t[0])}">${esc(t[0])} · ${esc(l.name)}</option>`).join("");if(v&&[...s.options].some(o=>o.value===v))s.value=v;renderMPbody()}
+function renderMPbody(){const c=curTeam();if(!c)return;const l=c.l,t=c.t,roster=t[4]||[],A=accts();
+ $("mp-info").textContent=l.name+" · "+(t[1]||0)+"W "+(t[2]||0)+"L · "+roster.length+" signed";
+ $("mp-roster").innerHTML=roster.length?roster.map(u=>`<div class="mem">${avHTML(A[u],u)}<div class="who">${esc((A[u]||{}).u||u)}<small>${esc((A[u]||{}).pos||"No position")}</small></div><button class="mini" data-rel="${esc(u)}">Release</button></div>`).join(""):"<p>No players signed yet.</p>";
+ const q=$("mp-q").value.trim().toLowerCase(),ks=Object.keys(A).filter(k=>!q||String(A[k].u).toLowerCase().includes(q)),box=$("mp-members"),sc=box.scrollTop;
+ box.innerHTML=ks.length?ks.map(k=>{const on=(l.teams||[]).find(x=>(x[4]||[]).includes(k)),a=A[k];
+  const btn=on?(on===t?`<button class="mini" disabled>Signed</button>`:`<button class="mini" disabled>On ${esc(on[0])}</button>`):`<button class="mini" data-sign="${esc(k)}">Sign</button>`;
+  return `<div class="mem">${avHTML(a,k)}<div class="who">${esc(a.u)}<small>${esc(a.pos||"No position")}</small></div>${btn}</div>`}).join(""):"<p style=\"padding:8px\">No members found.</p>";
+ box.scrollTop=sc}
+$("mp-sel").onchange=renderMPbody;
+$("mp-q").addEventListener("input",renderMPbody);
+$("mp-members").addEventListener("click",e=>{const k=e.target.dataset.sign;if(!k)return;const c=curTeam();if(!c)return;
+ if((c.l.teams||[]).some(x=>(x[4]||[]).includes(k))){toast("Already signed to a team in this league");return}
+ c.t[4]=c.t[4]||[];c.t[4].push(k);saveList("cm-leagues",LEAGUES);renderMPbody();toast("Signed "+(accts()[k]||{u:k}).u)});
+$("mp-roster").addEventListener("click",e=>{const k=e.target.dataset.rel;if(!k)return;const c=curTeam();if(!c)return;
+ c.t[4]=(c.t[4]||[]).filter(x=>x!==k);saveList("cm-leagues",LEAGUES);renderMPbody();toast("Released "+(accts()[k]||{u:k}).u)});
 const curLP=()=>managed().find(x=>x.id===$("lp-sel").value);
 function renderTM(){const l=curLP();$("tm-list").innerHTML=l&&(l.teams||[]).length?l.teams.map((t,i)=>`<div class="row tm" style="margin:8px 0"><input class="grow" data-f="n" placeholder="Team" value="${esc(t[0])}"><input data-f="w" type="number" min="0" placeholder="Won" value="${t[1]||0}" style="width:70px"><input data-f="l" type="number" min="0" placeholder="Lost" value="${t[2]||0}" style="width:70px"><input class="grow" data-f="m" placeholder="Manager" value="${esc(t[3]||"")}"><button class="mini" data-tsave="${i}">Save</button><button class="mini" data-tdel="${i}">Delete</button></div>`).join(""):"<p>No teams yet.</p>"}
 $("tm-add").onclick=()=>{const l=curLP();if(!l)return;const n=$("tm-name").value.trim();if(!n){toast("Enter a team name");return}
@@ -383,8 +425,8 @@ $("lp-save").onclick=()=>{const l=managed().find(x=>x.id===$("lp-sel").value);if
  
  saveList("cm-leagues",LEAGUES);toast("League saved")};
 $("acc-pos").onchange=e=>{const A=accts(),k=curKey;if(!k||!A[k])return;A[k].pos=e.target.value;try{localStorage.setItem("cm-accts",JSON.stringify(A))}catch(x){}toast(e.target.value?"Position set to "+e.target.value:"Position cleared")};
-function renderTeam(){const mine=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{if(t[3]&&String(t[3]).toLowerCase()===ku())mine.push({l,t})}));
- $("acc-team").innerHTML=mine.length?mine.map(({l,t})=>`<div class="row" style="margin:6px 0"><span class="grow"><b>${esc(t[0])}</b><br><span style="color:var(--muted)">Manager · ${esc(l.name)}${l.tier&&l.tier!=="Unranked"?" · Tier "+esc(l.tier):""} · ${t[1]||0}W ${t[2]||0}L</span></span></div>`).join(""):"<p>You aren't managing a team yet.</p>"}
+function renderTeam(){const mine=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{const m=t[3]&&String(t[3]).toLowerCase()===ku(),p=(t[4]||[]).includes(ku());if(m||p)mine.push({l,t,m})}));
+ $("acc-team").innerHTML=mine.length?mine.map(({l,t,m})=>`<div class="row" style="margin:6px 0"><span class="grow"><b>${esc(t[0])}</b><br><span style="color:var(--muted)">${m?"Manager":"Player"} · ${esc(l.name)}${l.tier&&l.tier!=="Unranked"?" · Tier "+esc(l.tier):""} · ${t[1]||0}W ${t[2]||0}L</span></span></div>`).join(""):"<p>You're not on a team yet.</p>"}
 function renderAccount(){renderTeam();const a=accts()[curKey]||{};$("acc-name").textContent=user||"";const av=$("acc-av");av.textContent=(user||"?").slice(0,2).toUpperCase();if(a.av&&a.id){const im=new Image();im.alt="";im.draggable=false;im.onload=()=>{av.textContent="";av.appendChild(im)};im.src="https://cdn.discordapp.com/avatars/"+a.id+"/"+a.av+".png?size=128"}$("acc-pos").value=a.pos||"";$("acc-id").textContent=a.id?"Discord ID: "+a.id:"";$("acc-bal").innerHTML=crown()+fmt(S.crowns)+" prisms";const o=ITEMS.filter(i=>S.owned.includes(i.id));$("acc-items").innerHTML=o.length?o.map(i=>`<div class="row" style="margin:6px 0">${i.img?`<img class="thumb" src="${i.img}" alt="">`:""}<span class="grow">${esc(i.name)}</span></div>`).join(""):"<p>You don't own anything yet.</p>"}
 $("t-store").onclick=()=>{location.hash="store"};
 $("t-leagues").onclick=()=>{location.hash="leagues"};
@@ -435,8 +477,8 @@ $("g-send").onclick=()=>{if(!isAdmin())return;const u=$("g-user").value.trim(),k
 $("t-admin").onclick=()=>{location.hash="admin"};
 const route=()=>{
  let h=location.hash.replace("#","");
- if(!["store","leagues","signup","admin","account","lpanel"].includes(h))h=user?"store":"signup";
- if(!user&&(h==="store"||h==="admin"||h==="account"||h==="lpanel"))h="signup";
+ if(!["store","leagues","signup","admin","account","lpanel","mpanel"].includes(h))h=user?"store":"signup";
+ if(!user&&(h==="store"||h==="admin"||h==="account"||h==="lpanel"||h==="mpanel"))h="signup";
  if(user&&h==="signup")h="store";
  if(h==="admin"&&!isAdmin())h="store";
  document.body.classList.toggle("out",!user);
