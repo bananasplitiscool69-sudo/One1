@@ -161,9 +161,10 @@ body.sg .row input,body.sg .wide,body.sg .sel{background:#ffffff0a;border:1px so
 body.sg .row input::placeholder,body.sg .wide::placeholder{color:#8f87ad}
 body.sg .sel option{color:#000}
 body.sg #home #go{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui,sans-serif;font-style:italic;font-size:clamp(1.6rem,6vw,2.4rem);color:#fff;border:0;background:linear-gradient(90deg,#7c5cff,#4f46e5)}
+body.boot main,body.boot nav,body.boot .bal,body.boot #out{visibility:hidden}
 </style>
 </head>
-<body class="sg">
+<body class="sg boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 18h18v2.5H3zM2.5 7.5l4.6 4L12 4l4.9 7.5 4.6-4-2 9.5H4.5z"/></symbol></svg>
 
 <header>
@@ -181,7 +182,7 @@ body.sg #home #go{font-family:"Barlow Condensed","Bricolage Grotesque",system-ui
 </header>
 
 <main>
-  <section id="home">
+  <section id="home" class="hidden">
     <canvas id="dots" aria-hidden="true"></canvas>
     <button id="go" type="button">visit one1</button>
   </section>
@@ -403,6 +404,7 @@ const route=()=>{
  if(user&&(h==="signup"||h==="home"))h="store";
  if(h==="admin"&&!isAdmin())h="store";
  document.body.classList.toggle("out",!user);
+ document.body.classList.remove("boot");
  const ck=user?user.toLowerCase():null;
  if(ck!==curKey){loadS();renderBal();renderStore()}
  $("add").classList.toggle("hidden",!isAdmin());
