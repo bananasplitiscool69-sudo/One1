@@ -60,7 +60,7 @@ th{color:var(--muted);font-weight:600;font-size:.85rem}
 body{user-select:text;-webkit-user-select:text}
 button,nav,.brand{user-select:none;-webkit-user-select:none}
 input{user-select:text;-webkit-user-select:text}
-body.out nav,body.out .bal,body.out #menu{display:none}
+body.out nav,body.out .bal,body.out #menu,body.out #bellw{display:none}
 #menu{position:relative}
 #mbtn{display:flex;align-items:center;justify-content:center;width:42px;height:38px;padding:0;border:1px solid #ffffff40;background:transparent;color:#fff;border-radius:10px;cursor:pointer}
 #mbtn svg{width:22px;height:22px}
@@ -160,7 +160,7 @@ body.sg .buy.owned{background:transparent;color:#5be3a4;border:1px solid #5be3a4
 body.sg .row input,body.sg .wide,body.sg .sel{background:#ffffff0a;border:1px solid #ffffff1f;color:#fff}
 body.sg .row input::placeholder,body.sg .wide::placeholder{color:#8f87ad}
 body.sg .sel option{color:#000}
-body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
+body.boot main,body.boot nav,body.boot .bal,body.boot #menu,body.boot #bellw{visibility:hidden}
 .acc-av{margin:0 0 6px;width:64px;height:64px;font-size:1.3rem}
 .mlist{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid #ffffff1f;border-radius:12px;padding:4px}
 .mem{display:flex;align-items:center;gap:10px;padding:8px}
@@ -170,6 +170,19 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
 .mem .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mem .who small{display:block;color:var(--muted)}
 .mini:disabled{opacity:.5;cursor:not-allowed}
+#bellw{position:relative}
+#bell{position:relative;display:flex;align-items:center;justify-content:center;width:42px;height:38px;padding:0;border:1px solid #ffffff40;background:transparent;color:#fff;border-radius:10px;cursor:pointer}
+#bell svg{width:22px;height:22px}
+#bdot{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#7c5cff;color:#fff;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+#bdot.hidden{display:none}
+#bpop{position:fixed;right:12px;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:#1b1440;border:1px solid #7c5cff55;border-radius:12px;padding:8px;z-index:30}
+#bpop.hidden{display:none}
+.bhead{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 8px;font-weight:800;color:#fff}
+.nt{padding:10px;border-radius:10px;color:#fff}
+.nt.unread{background:#ffffff0f}
+.nt+.nt{border-top:1px solid #ffffff12}
+.nt small{display:block;color:var(--muted);margin-top:2px}
+.nt .row{margin-top:8px}
 .mini:disabled:hover{background:transparent;color:#fff}
 </style>
 </head>
@@ -185,6 +198,7 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
       <button role="tab" id="t-leagues" aria-selected="false">Leagues</button>
       <button role="tab" id="t-admin" aria-selected="false" class="hidden">Admin</button>
     </nav>
+    <div id="bellw"><button id="bell" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.5L4.5 16h15L18 12.5V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="bdot" class="hidden">0</span></button><div id="bpop" class="hidden"></div></div>
     <div id="menu"><button id="mbtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><div id="mpop" class="hidden"><button id="m-lp" type="button" class="hidden">League panel</button><button id="m-mp" type="button" class="hidden">Manager panel</button><button id="m-acct" type="button">My account</button><button id="m-out" type="button">Log out</button></div></div>
   </div>
 </header>
@@ -219,12 +233,12 @@ body.boot main,body.boot nav,body.boot .bal,body.boot #menu{visibility:hidden}
   </section>
 <section id="mpanel" class="hidden">
     <h1>Manager panel</h1>
-    <p class="sub">Sign players to your team.</p>
+    <p class="sub">Send signing offers to players for your team.</p>
     <p class="sub hidden" id="mp-none">You aren't managing a team yet.</p>
     <div id="mp-body">
     <div class="card"><h3>Team</h3><select id="mp-sel" class="sel"></select><p id="mp-info"></p></div>
     <div class="card"><h3>Roster</h3><div id="mp-roster"></div></div>
-    <div class="card"><h3>Sign players</h3><input id="mp-q" class="wide" type="search" placeholder="Search members..." autocomplete="off"><div id="mp-members" class="mlist"></div></div>
+    <div class="card"><h3>Send offers</h3><input id="mp-q" class="wide" type="search" placeholder="Search members..." autocomplete="off"><div id="mp-members" class="mlist"></div></div>
     </div>
   </section>
 <section id="lpanel" class="hidden">
@@ -370,8 +384,8 @@ async function finishLogin(){
  if(ok)toast("Welcome, "+user);else $("err").textContent="Discord sign-in failed. Try again.";
  return ok;
 }
-$("mbtn").onclick=e=>{e.stopPropagation();updMenu();const h=$("mpop").classList.toggle("hidden");$("mbtn").setAttribute("aria-expanded",String(!h))};
-addEventListener("click",()=>{$("mpop").classList.add("hidden");$("mbtn").setAttribute("aria-expanded","false")});
+$("mbtn").onclick=e=>{e.stopPropagation();$("bpop").classList.add("hidden");updMenu();const h=$("mpop").classList.toggle("hidden");$("mbtn").setAttribute("aria-expanded",String(!h))};
+addEventListener("click",()=>{$("mpop").classList.add("hidden");$("bpop").classList.add("hidden");$("mbtn").setAttribute("aria-expanded","false")});
 $("m-acct").onclick=()=>{location.hash="account"};
 $("m-out").onclick=()=>{user=null;try{localStorage.removeItem("cm-dsession")}catch(e){}location.hash="signup";route()};
 const ku=()=>user?user.toLowerCase():"";
@@ -385,10 +399,32 @@ $("lm-give").onclick=()=>{if(!isAdmin())return;const l=LEAGUES.find(x=>x.id===$(
  if(!l){toast("Add a league first");return}
  if(!accts()[u]){toast("No account named "+raw+" on this device");return}
  l.mgrs=l.mgrs||[];if(l.mgrs.includes(u)){toast("They already have it");return}
- l.mgrs.push(u);saveList("cm-leagues",LEAGUES);$("lm-user").value="";renderLM();toast("Gave "+accts()[u].u+" a panel for "+l.name)};
+ l.mgrs.push(u);saveList("cm-leagues",LEAGUES);notify(u,"panel","You were given a league panel for "+l.name);$("lm-user").value="";renderLM();toast("Gave "+accts()[u].u+" a panel for "+l.name)};
 $("lm-list").addEventListener("click",e=>{const id=e.target.dataset.lm;if(!id||!isAdmin())return;const l=LEAGUES.find(x=>x.id===id);if(!l)return;l.mgrs=(l.mgrs||[]).filter(m=>m!==e.target.dataset.u);saveList("cm-leagues",LEAGUES);renderLM();toast("Panel removed")});
 function fillLP(){const l=LEAGUES.find(x=>x.id===$("lp-sel").value);if(!l)return;$("lp-season").value=l.season||"";$("lp-desc").value=l.desc||"";renderTM()}
 function renderLP(){const m=managed(),s=$("lp-sel"),v=s.value;$("lp-none").classList.toggle("hidden",!!m.length);$("lp-body").classList.toggle("hidden",!m.length);s.innerHTML=m.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");if(v&&m.some(l=>l.id===v))s.value=v;fillLP()}
+const NOTIFS=load("cm-notifs");
+const saveN=()=>saveList("cm-notifs",NOTIFS);
+function notify(to,type,text,extra){NOTIFS.push(Object.assign({id:"n"+Date.now()+Math.random().toString(36).slice(2,6),to:String(to).toLowerCase(),type,text,ts:Date.now(),read:false},extra||{}));if(NOTIFS.length>300)NOTIFS.splice(0,NOTIFS.length-300);saveN();updBell()}
+const hasOffer=(k,l,t)=>NOTIFS.some(n=>n.type==="offer"&&n.status==="pending"&&n.to===k&&n.offer.lid===l.id&&n.offer.team===t[0]);
+const myN=()=>NOTIFS.filter(n=>n.to===ku()).sort((a,b)=>b.ts-a.ts);
+function ago(ts){const s=(Date.now()-ts)/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return Math.floor(s/86400)+"d ago"}
+function updBell(){const c=user?myN().filter(n=>!n.read).length:0,d=$("bdot");d.textContent=c>9?"9+":String(c);d.classList.toggle("hidden",!c)}
+function renderBell(){const L=myN().slice(0,30);
+ $("bpop").innerHTML='<div class="bhead"><span>Notifications</span>'+(L.length?'<button class="mini" data-nclear="1">Clear</button>':'')+'</div>'+(L.length?L.map(n=>`<div class="nt${n.read?"":" unread"}">${esc(n.text)}<small>${ago(n.ts)}${n.type==="offer"&&n.status!=="pending"?" · "+esc(n.status):""}</small>${n.type==="offer"&&n.status==="pending"?`<div class="row"><button class="mini" data-nacc="${esc(n.id)}">Accept</button><button class="mini" data-ndec="${esc(n.id)}">Decline</button></div>`:""}</div>`).join(""):'<p class="sub" style="padding:8px;margin:0">No notifications yet.</p>')}
+$("bell").onclick=e=>{e.stopPropagation();$("mpop").classList.add("hidden");const p=$("bpop");if(!p.classList.contains("hidden")){p.classList.add("hidden");return}
+ renderBell();p.style.top=(document.querySelector("header").getBoundingClientRect().bottom+6)+"px";p.classList.remove("hidden");
+ let ch=false;myN().forEach(n=>{if(!n.read&&!(n.type==="offer"&&n.status==="pending")){n.read=true;ch=true}});if(ch){saveN();updBell()}};
+$("bpop").addEventListener("click",e=>{e.stopPropagation();const d=e.target.dataset;
+ if(d.nclear){for(let i=NOTIFS.length-1;i>=0;i--){const n=NOTIFS[i];if(n.to===ku()&&!(n.type==="offer"&&n.status==="pending"))NOTIFS.splice(i,1)}saveN();updBell();renderBell();return}
+ const id=d.nacc||d.ndec;if(!id)return;respond(id,!!d.nacc)});
+function respond(id,yes){const n=NOTIFS.find(x=>x.id===id);if(!n||n.status!=="pending")return;
+ const l=LEAGUES.find(x=>x.id===n.offer.lid),t=l&&(l.teams||[]).find(x=>x[0]===n.offer.team),me=(accts()[ku()]||{u:user}).u;n.read=true;
+ if(!t){n.status="expired";toast("That team no longer exists")}
+ else if(yes&&(l.teams||[]).some(x=>(x[4]||[]).includes(ku()))){n.status="expired";toast("You're already on a team in this league")}
+ else if(yes){t[4]=t[4]||[];t[4].push(ku());saveList("cm-leagues",LEAGUES);n.status="accepted";notify(n.offer.from,"offer-reply",me+" accepted your offer to join "+t[0]);toast("You joined "+t[0])}
+ else{n.status="declined";notify(n.offer.from,"offer-reply",me+" declined your offer to join "+t[0]);toast("Offer declined")}
+ saveN();updBell();renderBell();if(!$("account").classList.contains("hidden"))renderAccount()}
 function updMenu(){$("m-lp").classList.toggle("hidden",!user||!managed().length);$("m-mp").classList.toggle("hidden",!user||!myTeams().length)}
 const myTeams=()=>{const r=[];LEAGUES.forEach(l=>(l.teams||[]).forEach(t=>{if(t[3]&&String(t[3]).toLowerCase()===ku())r.push({l,t})}));return r};
 function curTeam(){const v=$("mp-sel").value,k=v.indexOf("|"),l=LEAGUES.find(x=>x.id===v.slice(0,k)),t=l&&(l.teams||[]).find(x=>x[0]===v.slice(k+1));return l&&t?{l,t}:null}
@@ -401,25 +437,26 @@ function renderMPbody(){const c=curTeam();if(!c)return;const l=c.l,t=c.t,roster=
  $("mp-roster").innerHTML=roster.length?roster.map(u=>`<div class="mem">${avHTML(A[u],u)}<div class="who">${esc((A[u]||{}).u||u)}<small>${esc((A[u]||{}).pos||"No position")}</small></div><button class="mini" data-rel="${esc(u)}">Release</button></div>`).join(""):"<p>No players signed yet.</p>";
  const q=$("mp-q").value.trim().toLowerCase(),ks=Object.keys(A).filter(k=>!q||String(A[k].u).toLowerCase().includes(q)),box=$("mp-members"),sc=box.scrollTop;
  box.innerHTML=ks.length?ks.map(k=>{const on=(l.teams||[]).find(x=>(x[4]||[]).includes(k)),a=A[k];
-  const btn=on?(on===t?`<button class="mini" disabled>Signed</button>`:`<button class="mini" disabled>On ${esc(on[0])}</button>`):`<button class="mini" data-sign="${esc(k)}">Sign</button>`;
+  const btn=on?(on===t?`<button class="mini" disabled>Signed</button>`:`<button class="mini" disabled>On ${esc(on[0])}</button>`):(hasOffer(k,l,t)?`<button class="mini" disabled>Offered</button>`:`<button class="mini" data-sign="${esc(k)}">Offer</button>`);
   return `<div class="mem">${avHTML(a,k)}<div class="who">${esc(a.u)}<small>${esc(a.pos||"No position")}</small></div>${btn}</div>`}).join(""):"<p style=\"padding:8px\">No members found.</p>";
  box.scrollTop=sc}
 $("mp-sel").onchange=renderMPbody;
 $("mp-q").addEventListener("input",renderMPbody);
 $("mp-members").addEventListener("click",e=>{const k=e.target.dataset.sign;if(!k)return;const c=curTeam();if(!c)return;
  if((c.l.teams||[]).some(x=>(x[4]||[]).includes(k))){toast("Already signed to a team in this league");return}
- c.t[4]=c.t[4]||[];c.t[4].push(k);saveList("cm-leagues",LEAGUES);renderMPbody();toast("Signed "+(accts()[k]||{u:k}).u)});
+ if(hasOffer(k,c.l,c.t)){toast("Offer already sent");return}
+ notify(k,"offer",((accts()[ku()]||{u:user}).u)+" offered you a spot on "+c.t[0]+" ("+c.l.name+")",{status:"pending",offer:{lid:c.l.id,team:c.t[0],from:ku()}});renderMPbody();toast("Offer sent to "+(accts()[k]||{u:k}).u)});
 $("mp-roster").addEventListener("click",e=>{const k=e.target.dataset.rel;if(!k)return;const c=curTeam();if(!c)return;
- c.t[4]=(c.t[4]||[]).filter(x=>x!==k);saveList("cm-leagues",LEAGUES);renderMPbody();toast("Released "+(accts()[k]||{u:k}).u)});
+ c.t[4]=(c.t[4]||[]).filter(x=>x!==k);saveList("cm-leagues",LEAGUES);notify(k,"released","You were released from "+c.t[0]+" ("+c.l.name+")");renderMPbody();toast("Released "+(accts()[k]||{u:k}).u)});
 const curLP=()=>managed().find(x=>x.id===$("lp-sel").value);
 function renderTM(){const l=curLP();$("tm-list").innerHTML=l&&(l.teams||[]).length?l.teams.map((t,i)=>`<div class="row tm" style="margin:8px 0"><input class="grow" data-f="n" placeholder="Team" value="${esc(t[0])}"><input data-f="w" type="number" min="0" placeholder="Won" value="${t[1]||0}" style="width:70px"><input data-f="l" type="number" min="0" placeholder="Lost" value="${t[2]||0}" style="width:70px"><input class="grow" data-f="m" placeholder="Manager" value="${esc(t[3]||"")}"><button class="mini" data-tsave="${i}">Save</button><button class="mini" data-tdel="${i}">Delete</button></div>`).join(""):"<p>No teams yet.</p>"}
 $("tm-add").onclick=()=>{const l=curLP();if(!l)return;const n=$("tm-name").value.trim();if(!n){toast("Enter a team name");return}
  l.teams=l.teams||[];if(l.teams.some(t=>String(t[0]).toLowerCase()===n.toLowerCase())){toast("That team already exists");return}
- l.teams.push([n,0,0,$("tm-mgr").value.trim()]);saveList("cm-leagues",LEAGUES);$("tm-name").value="";$("tm-mgr").value="";renderTM();toast("Team added")};
+ const mg0=$("tm-mgr").value.trim();l.teams.push([n,0,0,mg0]);if(mg0)notify(mg0,"manager","You're now manager of "+n+" in "+l.name);saveList("cm-leagues",LEAGUES);$("tm-name").value="";$("tm-mgr").value="";renderTM();toast("Team added")};
 $("tm-list").addEventListener("click",e=>{const l=curLP();if(!l)return;const d=e.target.dataset;
  if(d.tdel!==undefined){l.teams.splice(+d.tdel,1);saveList("cm-leagues",LEAGUES);renderTM();toast("Team deleted")}
  if(d.tsave!==undefined){const r=e.target.closest(".tm"),g=f=>r.querySelector(`[data-f="${f}"]`).value.trim(),t=l.teams[+d.tsave];if(!t)return;if(!g("n")){toast("Enter a team name");return}
-  t[0]=g("n");t[1]=parseInt(g("w"),10)||0;t[2]=parseInt(g("l"),10)||0;t[3]=g("m");saveList("cm-leagues",LEAGUES);toast("Team saved")}});
+  const oldM=String(t[3]||"");t[0]=g("n");t[1]=parseInt(g("w"),10)||0;t[2]=parseInt(g("l"),10)||0;t[3]=g("m");if(g("m")&&g("m").toLowerCase()!==oldM.toLowerCase())notify(g("m"),"manager","You're now manager of "+t[0]+" in "+l.name);if(oldM&&oldM.toLowerCase()!==g("m").toLowerCase())notify(oldM,"manager","You were removed as manager of "+t[0]+" in "+l.name);saveList("cm-leagues",LEAGUES);toast("Team saved")}});
 $("lp-sel").onchange=fillLP;
 $("lp-save").onclick=()=>{const l=managed().find(x=>x.id===$("lp-sel").value);if(!l)return;
  l.season=parseInt($("lp-season").value,10)||1;l.desc=$("lp-desc").value.trim();
@@ -491,6 +528,7 @@ const route=()=>{
  $("add").classList.toggle("hidden",!isAdmin());
  $("t-admin").classList.toggle("hidden",!isAdmin());
  updMenu();
+ updBell();$("bpop").classList.add("hidden");
  $("l-back").classList.toggle("hidden",!!user);
  show(h);
 };
